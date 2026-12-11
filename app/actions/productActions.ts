@@ -1,6 +1,5 @@
 'use server';
 
-import { Prisma } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/session';
@@ -23,6 +22,14 @@ type DeleteActionResult =
   | { ok: false; error: string };
 
 const ALLOWED_GST_RATES = new Set([0, 3, 5, 12, 18, 28]);
+
+function getPrismaErrorCode(err: unknown): string | null {
+  if (typeof err === 'object' && err !== null && 'code' in err) {
+    const code = (err as { code?: unknown }).code;
+    return typeof code === 'string' ? code : null;
+  }
+  return null;
+}
 
 async function requireAdmin() {
   const user = await getCurrentUser();
@@ -102,7 +109,7 @@ export async function createProductAction(input: {
     revalidatePath('/billing');
     return { ok: true, product };
   } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+    if (getPrismaErrorCode(err) === 'P2002') {
       return { ok: false, error: 'A product with this barcode already exists in your inventory.' };
     }
     console.error('Create product error:', err);
@@ -163,7 +170,7 @@ export async function updateProductAction(input: {
     revalidatePath('/billing');
     return { ok: true, product };
   } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+    if (getPrismaErrorCode(err) === 'P2002') {
       return { ok: false, error: 'Another product already uses this barcode.' };
     }
     console.error('Update product error:', err);
@@ -229,7 +236,7 @@ export async function deleteProductAction(productId: number): Promise<DeleteActi
     revalidatePath('/billing');
     return { ok: true, deletedId: existing.id };
   } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') {
+    if (getPrismaErrorCode(err) === 'P2003') {
       return {
         ok: false,
         error: 'This product appears on past invoices and cannot be deleted. Set its stock to 0 instead.',

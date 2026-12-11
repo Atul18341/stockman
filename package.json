@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "node -e \"const fs=require('fs'); fs.mkdirSync('public/wasm',{recursive:true}); fs.copyFileSync('node_modules/zxing-wasm/dist/reader/zxing_reader.wasm','public/wasm/zxing_reader.wasm');\""
