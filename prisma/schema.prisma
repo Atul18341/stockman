@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+ provider = "postgresql"
+}
+
+model User {
+  id         Int       @id @default(autoincrement())
+  username   String    @unique
+  password   String
+  role       String    @default("admin")
+  businessId Int
+  business   Business  @relation(fields: [businessId], references: [id])
+  orders     Order[]
+  sessions   Session[]
+  createdAt  DateTime  @default(now())
+}
+
+model Business {
+  id             Int       @id @default(autoincrement())
+  name           String
+  phone          String?
+  address        String?
+  gstin          String?
+  upiId          String?
+  bankName       String?
+  accountNumber  String?
+  ifscCode       String?
+  holderName     String?
+  logoImage      String?
+  signatureImage String?
+  terms          String    @default("Goods once sold will not be taken back.")
+  users          User[]
+  products       Product[]
+  orders         Order[]
+}
+
+model Product {
+  id         Int      @id @default(autoincrement())
+  businessId Int
+  name       String
+  barcode    String?
+  price      Float
+  gstRate    Float    @default(0)
+  quantity   Int      @default(0)
+  business   Business @relation(fields: [businessId], references: [id])
+
+  @@unique([businessId, barcode])
+  @@index([businessId, name])
+}
+
+model Order {
+  id               Int         @id @default(autoincrement())
+  clientOrderId    String     @unique @default(uuid())// UUID generated on the POS terminal
+  customerName     String      @default("Cash Customer")
+  customerPhone    String?
+  customerGst      String?
+  totalAmount      Float
+  discountPercent  Float       @default(0)
+  discountAmount   Float       @default(0)
+  paymentMethod    String      @default("Cash")
+  isGst            Boolean     @default(false)
+  createdBy        Int
+  user             User        @relation(fields: [createdBy], references: [id])
+  businessId       Int
+  business         Business    @relation(fields: [businessId], references: [id])
+  items            OrderItem[]
+  offlineCreatedAt DateTime    @default(now())
+  createdAt        DateTime    @default(now())
+}
+
+model OrderItem {
+  id          Int     @id @default(autoincrement())
+  orderId     Int
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   Int
+  productName String
+  quantity    Int
+  price       Float
+  gstRate     Float   @default(0)
+}
+
+model RateLimit {
+  identifier   String @id
+  requestCount Int    @default(1)
+  windowStart  BigInt
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

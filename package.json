@@ -1,0 +1,38 @@
+{
+  "name": "stockman",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "postinstall": "node -e \"const fs=require('fs'); fs.mkdirSync('public/wasm',{recursive:true}); fs.copyFileSync('node_modules/zxing-wasm/dist/reader/zxing_reader.wasm','public/wasm/zxing_reader.wasm');\""
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "argon2": "^0.45.2",
+    "barcode-detector": "^3.2.6",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "dotenv": "^18.0.10",
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
+    "next-auth": "^4.24.15",
+    "pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}
