@@ -51,6 +51,7 @@ async function BillingContent() {
           phone: true,
           address: true,
           gstin: true,
+          upiId: true,
           logoImage: true,
           signatureImage: true,
           terms: true,

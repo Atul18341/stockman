@@ -15,6 +15,7 @@ export interface LocalBusiness {
   phone?: string | null;
   address?: string | null;
   gstin?: string | null;
+  upiId?: string | null;
   logoImage?: string | null;
   signatureImage?: string | null;
   terms: string;

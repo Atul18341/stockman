@@ -12,12 +12,16 @@ import {
   ScanBarcode,
   Plus,
   Minus,
+  QrCode,
 } from 'lucide-react';
 import { db, type LocalBusiness, type LocalProduct } from '@/lib/offlineDb';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 import BarcodeScannerModal from '@/components/BarcodeScannerModal';
+import UpiQrModal from './UpiQRModal';
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
 import { playScanBeep } from '@/lib/scannerAudio';
+
+const REFRESH_AFTER_PRINT_KEY = 'stockman_refresh_billing';
 
 type SessionUser = {
   id: number;
@@ -78,6 +82,7 @@ export default function BillingClient({
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const qtyInputRef = useRef<HTMLInputElement>(null);
+  const phoneInputRef = useRef<HTMLInputElement>(null);
 
   const [search, setSearch] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<LocalProduct | null>(null);
@@ -86,6 +91,7 @@ export default function BillingClient({
   const [activeIndex, setActiveIndex] = useState(0);
 
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [upiQrOpen, setUpiQrOpen] = useState(false);
   const [scanFeedback, setScanFeedback] = useState<{
     tone: 'success' | 'error';
     text: string;
@@ -103,8 +109,34 @@ export default function BillingClient({
   const [paymentMethod, setPaymentMethod] = useState('Cash');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [phoneError, setPhoneError] = useState(false);
   const [customerGst, setCustomerGst] = useState('');
   const [saving, setSaving] = useState(false);
+
+  // 0. Refresh page cleanly when returning from /print (via "New Bill" link or browser Back/bfcache)
+  useEffect(() => {
+    const checkAndRefresh = () => {
+      try {
+        if (sessionStorage.getItem(REFRESH_AFTER_PRINT_KEY) === '1') {
+          sessionStorage.removeItem(REFRESH_AFTER_PRINT_KEY);
+          window.location.reload();
+        }
+      } catch {
+        // Ignore storage errors in restricted browser modes
+      }
+    };
+
+    checkAndRefresh();
+
+    const handlePageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        checkAndRefresh();
+      }
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
 
   // 1. Hydrate IndexedDB products from PostgreSQL on online boot without losing pending local deductions
   useEffect(() => {
@@ -169,6 +201,7 @@ export default function BillingClient({
     initialProducts
   );
   const localBusiness = useLiveQuery(() => db.business.toCollection().first(), []);
+  const activeBusiness = localBusiness ?? initialBusiness;
 
   const products = localProducts.length > 0 ? localProducts : initialProducts;
   const isGstRegistered = initialIsGstRegistered || Boolean(localBusiness?.gstin);
@@ -428,9 +461,27 @@ export default function BillingClient({
     return { subtotal, totalCgst, totalSgst, discountAmount, safePercent, grandTotal };
   }, [cart, isGstOn, isDiscountOn, discountPercent]);
 
-  // 4. Instant Offline-First Checkout: Write to IndexedDB -> Trigger Background Sync -> Print Immediately
+  // 4. Instant Offline-First Checkout: Validate Mobile -> Write to IndexedDB -> Sync -> Print
   const handleCheckout = async () => {
-    if (cart.length === 0) return alert('Cart is empty!');
+    if (cart.length === 0) {
+      playScanBeep(false);
+      setScanFeedback({ tone: 'error', text: 'Cart is empty! Add at least one item.' });
+      return;
+    }
+
+    const cleanedPhone = customerPhone.replace(/\D/g, '');
+    if (cleanedPhone.length !== 10) {
+      playScanBeep(false);
+      setPhoneError(true);
+      setScanFeedback({
+        tone: 'error',
+        text: 'Enter a valid 10-digit customer mobile number before printing.',
+      });
+      phoneInputRef.current?.focus();
+      return;
+    }
+
+    setPhoneError(false);
     setSaving(true);
 
     try {
@@ -449,7 +500,7 @@ export default function BillingClient({
           items: orderItems,
           isGstOn,
           customerName: customerName.trim() || 'Cash Customer',
-          customerPhone: customerPhone.trim(),
+          customerPhone: cleanedPhone,
           customerGst: customerGst.trim().toUpperCase(),
           paymentMethod,
           discountPercent: totals.safePercent,
@@ -469,11 +520,18 @@ export default function BillingClient({
         }
       });
 
+      // Mark billing screen to refresh cleanly upon returning from /print
+      try {
+        sessionStorage.setItem(REFRESH_AFTER_PRINT_KEY, '1');
+      } catch {
+        // Ignore storage errors
+      }
+
       // Fire background sync without blocking the receipt screen
       void flushQueue();
 
       // Open local offline receipt immediately
-      router.push(`/print/local/${clientOrderId}`);
+      router.push(`/print?id=${encodeURIComponent(clientOrderId)}`);
     } catch (err) {
       console.error('Offline checkout error:', err);
       alert('Failed to save bill locally. Please check browser storage permissions.');
@@ -797,11 +855,22 @@ export default function BillingClient({
               )}
             </div>
 
-            <div className="flex justify-between items-center border-t border-slate-300 pt-1.5 mb-2">
+            <div className="flex justify-between items-center border-t border-slate-300 pt-1.5 mb-2 gap-2">
               <span className="text-sm font-extrabold text-slate-900">Grand Total:</span>
-              <span className="text-lg font-extrabold text-blue-600">
-                ₹{totals.grandTotal.toFixed(2)}
-              </span>
+              <div className="flex items-center gap-2">
+                {paymentMethod === 'UPI' && totals.grandTotal > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setUpiQrOpen(true)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition cursor-pointer"
+                  >
+                    <QrCode className="w-3.5 h-3.5 text-emerald-400" /> Show UPI QR
+                  </button>
+                )}
+                <span className="text-lg font-extrabold text-blue-600">
+                  ₹{totals.grandTotal.toFixed(2)}
+                </span>
+              </div>
             </div>
 
             {/* Compact Payment & Print Grid */}
@@ -824,12 +893,24 @@ export default function BillingClient({
                 className="p-2 border border-slate-300 rounded text-xs bg-white outline-none"
               />
               <input
+                ref={phoneInputRef}
                 type="tel"
+                inputMode="numeric"
+                required
                 maxLength={10}
                 value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="Mobile No"
-                className="p-2 border border-slate-300 rounded text-xs bg-white outline-none"
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+                  setCustomerPhone(digits);
+                  if (phoneError && digits.length === 10) setPhoneError(false);
+                }}
+                placeholder="Mobile No *"
+                aria-invalid={phoneError}
+                className={`p-2 border rounded text-xs bg-white outline-none ${
+                  phoneError
+                    ? 'border-red-500 ring-1 ring-red-500'
+                    : 'border-slate-300 focus:border-emerald-500'
+                }`}
               />
               <input
                 type="text"
@@ -861,6 +942,17 @@ export default function BillingClient({
         title="Scan Product to Cart"
         feedbackText={scanFeedback?.text ?? null}
         feedbackTone={scanFeedback?.tone ?? 'success'}
+      />
+
+      {/* Offline UPI Payment QR Modal */}
+      <UpiQrModal
+        open={upiQrOpen}
+        onClose={() => setUpiQrOpen(false)}
+        upiId={(activeBusiness as { upiId?: string | null } | null)?.upiId}
+        businessName={activeBusiness?.name}
+        amount={totals.grandTotal}
+        onConfirmAndPrint={handleCheckout}
+        saving={saving}
       />
     </div>
   );

@@ -1,91 +1,105 @@
 'use server';
 
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/session';
+import { uploadImageToR2, deleteImageFromR2 } from '@/lib/r2';
 
-const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB
-const ALLOWED_IMAGE_EXT: Record<string, string> = {
-  'image/png': '.png',
-  'image/jpeg': '.jpg',
-  'image/webp': '.webp',
-};
+type SettingsActionResult =
+  | { ok: true; logoImage: string | null; signatureImage: string | null }
+  | { ok: false; error: string };
 
-async function saveUploadedFile(
-  file: FormDataEntryValue | null,
-  folder: string,
-  prefix: string
-): Promise<string | null> {
-  if (!(file instanceof File) || file.size === 0) return null;
-
-  const ext = ALLOWED_IMAGE_EXT[file.type];
-  if (!ext) {
-    throw new Error('Only PNG, JPG, and WebP images are allowed.');
-  }
-
-  if (file.size > MAX_UPLOAD_BYTES) {
-    throw new Error('Image must be 2 MB or smaller.');
-  }
-
-  const bytes = await file.arrayBuffer();
-  const buffer = Buffer.from(bytes);
-  const fileName = `${prefix}_${Date.now()}${ext}`;
-  const uploadDir = path.join(process.cwd(), 'public', 'uploads', folder);
-
-  await mkdir(uploadDir, { recursive: true });
-  await writeFile(path.join(uploadDir, fileName), buffer);
-
-  return `/uploads/${folder}/${fileName}`;
+function getOptionalText(formData: FormData, key: string): string | null {
+  const raw = formData.get(key);
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : null;
 }
 
-function toNullableString(value: FormDataEntryValue | null, uppercase = false): string | null {
-  const trimmed = String(value ?? '').trim();
-  if (!trimmed) return null;
-  return uppercase ? trimmed.toUpperCase() : trimmed;
+function getUploadedFile(formData: FormData, key: string): File | null {
+  const entry = formData.get(key);
+  if (entry instanceof File && entry.size > 0) {
+    return entry;
+  }
+  return null;
 }
 
-export async function updateBusinessSettings(formData: FormData): Promise<void> {
+export async function updateBusinessSettings(
+  formData: FormData
+): Promise<SettingsActionResult> {
   const user = await getCurrentUser();
   if (!user || user.role !== 'admin') {
-    throw new Error('Unauthorized: Admin access required.');
+    return { ok: false, error: 'Unauthorized: Admin access required.' };
   }
 
-  const businessId = user.businessId;
-  const name = String(formData.get('business_name') ?? '').trim();
-  if (!name) {
-    throw new Error('Business name is required.');
+  const name = getOptionalText(formData, 'name');
+  if (!name || name.length < 2) {
+    return { ok: false, error: 'Business name must be at least 2 characters.' };
   }
 
-  const [logoPath, sigPath] = await Promise.all([
-    saveUploadedFile(formData.get('logo'), 'logos', `logo_${businessId}`),
-    saveUploadedFile(formData.get('signature'), 'signatures', `sig_${businessId}`),
-  ]);
+  const phone = getOptionalText(formData, 'phone');
+  const address = getOptionalText(formData, 'address');
+  const gstin = getOptionalText(formData, 'gstin')?.toUpperCase() ?? null;
+  const upiId = getOptionalText(formData, 'upiId');
+  const terms = getOptionalText(formData, 'terms') ?? '';
 
-  const terms = String(formData.get('terms') ?? '').trim();
+  const logoFile = getUploadedFile(formData, 'logo');
+  const signatureFile = getUploadedFile(formData, 'signature');
 
-  await prisma.business.update({
-    where: { id: businessId },
-    data: {
-      name,
-      phone: toNullableString(formData.get('business_phone')),
-      gstin: toNullableString(formData.get('gstin'), true),
-      address: toNullableString(formData.get('business_address')),
-      upiId: toNullableString(formData.get('upi_id')),
-      bankName: toNullableString(formData.get('bank_name')),
-      accountNumber: toNullableString(formData.get('account_number')),
-      ifscCode: toNullableString(formData.get('ifsc_code'), true),
-      ...(formData.has('holder_name')
-        ? { holderName: toNullableString(formData.get('holder_name')) }
-        : {}),
-      terms: terms || 'Goods once sold will not be taken back.',
-      ...(logoPath ? { logoImage: logoPath } : {}),
-      ...(sigPath ? { signatureImage: sigPath } : {}),
-    },
-  });
+  try {
+    const current = await prisma.business.findUnique({
+      where: { id: user.businessId },
+      select: { logoImage: true, signatureImage: true },
+    });
 
-  revalidatePath('/settings');
-  revalidatePath('/dashboard');
-  revalidatePath('/billing');
+    if (!current) {
+      return { ok: false, error: 'Business profile not found.' };
+    }
+
+    let nextLogoUrl = current.logoImage;
+    let nextSignatureUrl = current.signatureImage;
+
+    if (logoFile) {
+      nextLogoUrl = await uploadImageToR2(logoFile, 'logos', user.businessId);
+      if (current.logoImage && current.logoImage !== nextLogoUrl) {
+        await deleteImageFromR2(current.logoImage);
+      }
+    }
+
+    if (signatureFile) {
+      nextSignatureUrl = await uploadImageToR2(signatureFile, 'signatures', user.businessId);
+      if (current.signatureImage && current.signatureImage !== nextSignatureUrl) {
+        await deleteImageFromR2(current.signatureImage);
+      }
+    }
+
+    await prisma.business.update({
+      where: { id: user.businessId },
+      data: {
+        name,
+        phone,
+        address,
+        gstin,
+        upiId,
+        terms,
+        logoImage: nextLogoUrl,
+        signatureImage: nextSignatureUrl,
+      },
+    });
+
+    revalidatePath('/settings');
+    revalidatePath('/billing');
+
+    return {
+      ok: true,
+      logoImage: nextLogoUrl,
+      signatureImage: nextSignatureUrl,
+    };
+  } catch (err) {
+    console.error('Update settings error:', err);
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Failed to save business settings.',
+    };
+  }
 }
