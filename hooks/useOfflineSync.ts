@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/offlineDb';
 import { syncOfflineOrders } from '@/app/actions/syncActions';
+import { showLocalNotification } from '@/lib/localNotify';
 
 export function useOfflineSync() {
   const [isOnline, setIsOnline] = useState(true);
@@ -116,6 +117,10 @@ export function useOfflineSync() {
       const pendingOrders = await db.orders.where('syncStatus').equals('pending').toArray();
       if (pendingOrders.length === 0) return;
 
+      const pendingById = new Map(
+        pendingOrders.map((order) => [order.clientOrderId, order])
+      );
+
       const res = await syncOfflineOrders(pendingOrders);
       if (res.success && res.synced.length > 0) {
         await db.transaction('rw', db.orders, async () => {
@@ -125,6 +130,19 @@ export function useOfflineSync() {
               serverOrderId: item.serverOrderId,
             });
           }
+        });
+
+        const syncedCount = res.synced.length;
+        const syncedTotal = res.synced.reduce(
+          (sum, item) => sum + Number(pendingById.get(item.clientOrderId)?.totalAmount || 0),
+          0
+        );
+
+        void showLocalNotification({
+          title: `${syncedCount} Offline ${syncedCount === 1 ? 'Bill' : 'Bills'} Synced`,
+          body: `₹${syncedTotal.toFixed(2)} in queued counter sales synced to cloud.`,
+          url: '/dashboard',
+          tag: 'stockman-local-sync',
         });
       }
     } catch (err) {

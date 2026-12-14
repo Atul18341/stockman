@@ -3,6 +3,14 @@
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/session';
 import type { OfflineOrder } from '@/lib/offlineDb';
+import {
+  notifyLowStockProducts,
+  notifyOfflineBatchSynced,
+  type LowStockItem,
+} from '@/lib/stockAlerts';
+
+const LOW_STOCK_THRESHOLD = 5;
+const OFFLINE_QUEUE_AGE_MS = 30_000;
 
 export async function syncOfflineOrders(pendingOrders: OfflineOrder[]) {
   const user = await getCurrentUser();
@@ -11,6 +19,11 @@ export async function syncOfflineOrders(pendingOrders: OfflineOrder[]) {
   }
 
   const synced: { clientOrderId: string; serverOrderId: number }[] = [];
+  const newlySyncedOrders: { offlineCreatedAt: string; totalAmount: number }[] = [];
+  const stockSpanByProduct = new Map<
+    number,
+    { name: string; beforeQty: number; afterQty: number }
+  >();
 
   for (const order of pendingOrders) {
     try {
@@ -38,8 +51,8 @@ export async function syncOfflineOrders(pendingOrders: OfflineOrder[]) {
       const finalGrandTotal = Math.max(0, totalBeforeDiscount - discountAmount);
 
       // 3. Create Order + Deduct Stock atomically
-      const created = await prisma.$transaction(async (tx) => {
-        const newOrder = await tx.order.create({
+      const { newOrder, updatedProducts } = await prisma.$transaction(async (tx) => {
+        const createdOrder = await tx.order.create({
           data: {
             clientOrderId: order.clientOrderId,
             businessId: user.businessId,
@@ -65,20 +78,92 @@ export async function syncOfflineOrders(pendingOrders: OfflineOrder[]) {
           },
         });
 
+        const productsAfterDeduction: {
+          id: number;
+          name: string;
+          beforeQty: number;
+          afterQty: number;
+        }[] = [];
+
         for (const item of order.items) {
-          await tx.product.update({
+          const updated = await tx.product.update({
             where: { id: item.id },
             data: { quantity: { decrement: item.qty } },
+            select: { id: true, name: true, quantity: true },
+          });
+
+          productsAfterDeduction.push({
+            id: updated.id,
+            name: updated.name,
+            beforeQty: updated.quantity + item.qty,
+            afterQty: updated.quantity,
           });
         }
 
-        return newOrder;
+        return { newOrder: createdOrder, updatedProducts: productsAfterDeduction };
       });
 
-      synced.push({ clientOrderId: order.clientOrderId, serverOrderId: created.id });
+      synced.push({ clientOrderId: order.clientOrderId, serverOrderId: newOrder.id });
+      newlySyncedOrders.push({
+        offlineCreatedAt: order.offlineCreatedAt,
+        totalAmount: finalGrandTotal,
+      });
+
+      for (const p of updatedProducts) {
+        const existingSpan = stockSpanByProduct.get(p.id);
+        if (existingSpan) {
+          existingSpan.afterQty = p.afterQty;
+        } else {
+          stockSpanByProduct.set(p.id, {
+            name: p.name,
+            beforeQty: p.beforeQty,
+            afterQty: p.afterQty,
+          });
+        }
+      }
     } catch (err) {
       console.error(`Failed syncing order ${order.clientOrderId}:`, err);
     }
+  }
+
+  // 4. Fire non-blocking admin push notifications after transactions commit
+  if (newlySyncedOrders.length > 0) {
+    const lowStockCrossed: LowStockItem[] = [];
+
+    for (const [id, span] of stockSpanByProduct.entries()) {
+      const crossedThreshold =
+        span.beforeQty > LOW_STOCK_THRESHOLD && span.afterQty <= LOW_STOCK_THRESHOLD;
+      const justSoldOut = span.beforeQty > 0 && span.afterQty <= 0;
+
+      if (crossedThreshold || justSoldOut) {
+        lowStockCrossed.push({
+          id,
+          name: span.name,
+          quantity: Math.max(0, span.afterQty),
+        });
+      }
+    }
+
+    const now = Date.now();
+    const offlineQueuedOrders =
+      newlySyncedOrders.length > 1
+        ? newlySyncedOrders
+        : newlySyncedOrders.filter(
+            (o) => now - new Date(o.offlineCreatedAt).getTime() > OFFLINE_QUEUE_AGE_MS
+          );
+
+    await Promise.allSettled([
+      notifyLowStockProducts(user.businessId, lowStockCrossed),
+      ...(offlineQueuedOrders.length > 0
+        ? [
+            notifyOfflineBatchSynced(
+              user.businessId,
+              offlineQueuedOrders.length,
+              offlineQueuedOrders.reduce((sum, o) => sum + o.totalAmount, 0)
+            ),
+          ]
+        : []),
+    ]);
   }
 
   return { success: true, synced };

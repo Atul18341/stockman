@@ -76,10 +76,53 @@ const serwist = new Serwist({
     entries: [
       {
         url: '/offline',
-        matcher: ({ request }) => request.destination === 'document',
+        matcher({ request }) {
+          return request.destination === 'document';
+        },
       },
     ],
   },
+});
+
+self.addEventListener('push', (event) => {
+  if (!event.data) return;
+
+  let data: { title?: string; body?: string; url?: string; tag?: string } = {};
+  try {
+    data = event.data.json();
+  } catch {
+    data = { title: 'Stockman POS', body: event.data.text() };
+  }
+
+  const title = data.title || 'Stockman POS';
+  const options: NotificationOptions = {
+    body: data.body || '',
+    icon: '/icons/icon-192x192.webp',
+    badge: '/icons/icon-192x192.webp',
+    tag: data.tag || 'stockman-alert',
+    data: { url: data.url || '/billing' },
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetPath = (event.notification.data?.url as string) || '/billing';
+  const targetUrl = new URL(targetPath, self.location.origin).href;
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((windowClients) => {
+        for (const client of windowClients) {
+          if (client.url.startsWith(targetUrl) && 'focus' in client) {
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow(targetUrl);
+      })
+  );
 });
 
 serwist.addEventListeners();

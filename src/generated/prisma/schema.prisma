@@ -8,15 +8,16 @@ datasource db {
 }
 
 model User {
-  id         Int       @id @default(autoincrement())
-  username   String    @unique
-  password   String
-  role       String    @default("admin")
-  businessId Int
-  business   Business  @relation(fields: [businessId], references: [id])
-  orders     Order[]
-  sessions   Session[]
-  createdAt  DateTime  @default(now())
+  id                Int                @id @default(autoincrement())
+  username          String             @unique
+  password          String
+  role              String             @default("admin")
+  businessId        Int
+  business          Business           @relation(fields: [businessId], references: [id])
+  orders            Order[]
+  sessions          Session[]
+  pushSubscriptions PushSubscription[]
+  createdAt         DateTime           @default(now())
 }
 
 model Business {
@@ -99,5 +100,20 @@ model Session {
   expiresAt DateTime
   createdAt DateTime @default(now())
 
+  @@index([userId])
+}
+
+model PushSubscription {
+  id         Int      @id @default(autoincrement())
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  userId     Int
+  businessId Int
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
   @@index([userId])
 }

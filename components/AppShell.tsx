@@ -23,6 +23,7 @@ import { db } from '@/lib/offlineDb';
 import { logoutAction } from '@/app/actions/authActions';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 import InstallPwaButton from '@/components/InstallPwaButton';
+import PushNotificationToggle from '@/components/PushNotificationToggle';
 
 const SIDEBAR_STORAGE_KEY = 'stockman_sidebar_open';
 
@@ -224,6 +225,9 @@ export default function AppShell({ children, initialUser, user }: AppShellProps)
           <div className="flex items-center gap-3">
             {/* PWA Install Button (auto-hides once installed or unsupported) */}
             <InstallPwaButton />
+
+            {/* One-Click Push Alert Opt-In (auto-hides once enabled) */}
+            <PushNotificationToggle variant="header" />
 
             {/* Live Online/Offline & Sync Queue Status */}
             <button

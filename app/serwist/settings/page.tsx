@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/session';
 import AppShell from '@/components/AppShell';
+import PushNotificationToggle from '@/components/PushNotificationToggle';
 import { updateBusinessSettings } from '@/app/actions/settingsActions';
 
 function SettingsFallback() {
@@ -30,8 +31,8 @@ async function SettingsContent() {
 
   return (
     <AppShell user={user}>
-      <div className="p-6 max-w-5xl mx-auto">
-        <div className="mb-6">
+      <div className="p-6 max-w-5xl mx-auto space-y-6">
+        <div>
           <h1 className="text-2xl font-bold text-slate-800">Settings &amp; Profile</h1>
           <p className="text-sm text-slate-500">
             Manage business details, logo, signature, and payment info.
@@ -196,6 +197,9 @@ async function SettingsContent() {
             </button>
           </div>
         </form>
+
+        {/* Device Push Notification Switch */}
+        <PushNotificationToggle variant="settings" />
       </div>
     </AppShell>
   );

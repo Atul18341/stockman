@@ -16,12 +16,14 @@ import {
 } from 'lucide-react';
 import { db, type LocalBusiness, type LocalProduct } from '@/lib/offlineDb';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
+import { showLocalNotification } from '@/lib/localNotify';
 import BarcodeScannerModal from '@/components/BarcodeScannerModal';
 import UpiQrModal from './UpiQRModal';
 import { useBarcodeScanner } from '@/hooks/useBarcodeScanner';
 import { playScanBeep } from '@/lib/scannerAudio';
 
 const REFRESH_AFTER_PRINT_KEY = 'stockman_refresh_billing';
+const LOW_STOCK_THRESHOLD = 5;
 
 type SessionUser = {
   id: number;
@@ -461,7 +463,7 @@ export default function BillingClient({
     return { subtotal, totalCgst, totalSgst, discountAmount, safePercent, grandTotal };
   }, [cart, isGstOn, isDiscountOn, discountPercent]);
 
-  // 4. Instant Offline-First Checkout: Validate Mobile -> Write to IndexedDB -> Sync -> Print
+  // 4. Instant Offline-First Checkout: Validate Mobile -> Write to IndexedDB -> Notify/Sync -> Print
   const handleCheckout = async () => {
     if (cart.length === 0) {
       playScanBeep(false);
@@ -493,6 +495,7 @@ export default function BillingClient({
         gstRate: i.gstRate,
         qty: i.qty,
       }));
+      const lowStockCrossed: { name: string; quantity: number }[] = [];
 
       await db.transaction('rw', db.orders, db.products, async () => {
         await db.orders.add({
@@ -513,12 +516,42 @@ export default function BillingClient({
         for (const item of orderItems) {
           const existing = await db.products.get(item.id);
           if (existing) {
+            const nextQty = Math.max(0, existing.quantity - item.qty);
             await db.products.update(item.id, {
-              quantity: Math.max(0, existing.quantity - item.qty),
+              quantity: nextQty,
             });
+
+            if (
+              (existing.quantity > LOW_STOCK_THRESHOLD && nextQty <= LOW_STOCK_THRESHOLD) ||
+              (existing.quantity > 0 && nextQty === 0)
+            ) {
+              lowStockCrossed.push({ name: existing.name, quantity: nextQty });
+            }
           }
         }
       });
+
+      // Alert counter immediately when offline and an item crosses the low-stock threshold
+      if (typeof navigator !== 'undefined' && !navigator.onLine && lowStockCrossed.length > 0) {
+        const preview = lowStockCrossed
+          .slice(0, 3)
+          .map((p) => `${p.name} (${p.quantity} left)`)
+          .join(', ');
+        const extra = lowStockCrossed.length - 3;
+
+        void showLocalNotification({
+          title:
+            lowStockCrossed.length === 1
+              ? `Low Stock (Offline): ${lowStockCrossed[0].name}`
+              : `Low Stock Warning (${lowStockCrossed.length} items)`,
+          body:
+            extra > 0
+              ? `${preview}, and ${extra} more item(s) running low.`
+              : `${preview} — restock soon.`,
+          url: '/products',
+          tag: 'stockman-local-low-stock',
+        });
+      }
 
       // Mark billing screen to refresh cleanly upon returning from /print
       try {
