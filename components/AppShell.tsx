@@ -17,11 +17,12 @@ import {
   Wifi,
   WifiOff,
   RefreshCw,
-  Package
+  Package,
 } from 'lucide-react';
 import { db } from '@/lib/offlineDb';
 import { logoutAction } from '@/app/actions/authActions';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
+import InstallPwaButton from '@/components/InstallPwaButton';
 
 const SIDEBAR_STORAGE_KEY = 'stockman_sidebar_open';
 
@@ -81,7 +82,7 @@ export default function AppShell({ children, initialUser, user }: AppShellProps)
     ...(activeUser?.role === 'admin'
       ? [{ href: '/dashboard', label: 'Sales Dashboard', icon: BarChart3, color: 'text-amber-400' }]
       : []),
-      { href: '/products', label: 'Inventory', icon: Package, color: 'text-sky-400' },
+    { href: '/products', label: 'Inventory', icon: Package, color: 'text-sky-400' },
     { href: '/billing', label: 'Billing POS', icon: Receipt, color: 'text-emerald-400' },
     ...(activeUser?.role === 'admin'
       ? [
@@ -221,6 +222,9 @@ export default function AppShell({ children, initialUser, user }: AppShellProps)
           </div>
 
           <div className="flex items-center gap-3">
+            {/* PWA Install Button (auto-hides once installed or unsupported) */}
+            <InstallPwaButton />
+
             {/* Live Online/Offline & Sync Queue Status */}
             <button
               type="button"

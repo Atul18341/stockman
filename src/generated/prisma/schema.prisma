@@ -39,16 +39,18 @@ model Business {
 }
 
 model Product {
-  id         Int      @id @default(autoincrement())
-  businessId Int
-  name       String
-  barcode    String?
-  price      Float
-  gstRate    Float    @default(0)
-  quantity   Int      @default(0)
-  business   Business @relation(fields: [businessId], references: [id])
+  id              Int      @id @default(autoincrement())
+  businessId      Int
+  clientProductId String?
+  name            String
+  barcode         String?
+  price           Float
+  gstRate         Float    @default(0)
+  quantity        Int      @default(0)
+  business        Business @relation(fields: [businessId], references: [id])
 
   @@unique([businessId, barcode])
+  @@unique([businessId, clientProductId])
   @@index([businessId, name])
 }
 

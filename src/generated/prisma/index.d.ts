@@ -4031,6 +4031,7 @@ export namespace Prisma {
   export type ProductMinAggregateOutputType = {
     id: number | null
     businessId: number | null
+    clientProductId: string | null
     name: string | null
     barcode: string | null
     price: number | null
@@ -4041,6 +4042,7 @@ export namespace Prisma {
   export type ProductMaxAggregateOutputType = {
     id: number | null
     businessId: number | null
+    clientProductId: string | null
     name: string | null
     barcode: string | null
     price: number | null
@@ -4051,6 +4053,7 @@ export namespace Prisma {
   export type ProductCountAggregateOutputType = {
     id: number
     businessId: number
+    clientProductId: number
     name: number
     barcode: number
     price: number
@@ -4079,6 +4082,7 @@ export namespace Prisma {
   export type ProductMinAggregateInputType = {
     id?: true
     businessId?: true
+    clientProductId?: true
     name?: true
     barcode?: true
     price?: true
@@ -4089,6 +4093,7 @@ export namespace Prisma {
   export type ProductMaxAggregateInputType = {
     id?: true
     businessId?: true
+    clientProductId?: true
     name?: true
     barcode?: true
     price?: true
@@ -4099,6 +4104,7 @@ export namespace Prisma {
   export type ProductCountAggregateInputType = {
     id?: true
     businessId?: true
+    clientProductId?: true
     name?: true
     barcode?: true
     price?: true
@@ -4196,6 +4202,7 @@ export namespace Prisma {
   export type ProductGroupByOutputType = {
     id: number
     businessId: number
+    clientProductId: string | null
     name: string
     barcode: string | null
     price: number
@@ -4225,6 +4232,7 @@ export namespace Prisma {
   export type ProductSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     businessId?: boolean
+    clientProductId?: boolean
     name?: boolean
     barcode?: boolean
     price?: boolean
@@ -4236,6 +4244,7 @@ export namespace Prisma {
   export type ProductSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     businessId?: boolean
+    clientProductId?: boolean
     name?: boolean
     barcode?: boolean
     price?: boolean
@@ -4247,6 +4256,7 @@ export namespace Prisma {
   export type ProductSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     businessId?: boolean
+    clientProductId?: boolean
     name?: boolean
     barcode?: boolean
     price?: boolean
@@ -4258,6 +4268,7 @@ export namespace Prisma {
   export type ProductSelectScalar = {
     id?: boolean
     businessId?: boolean
+    clientProductId?: boolean
     name?: boolean
     barcode?: boolean
     price?: boolean
@@ -4265,7 +4276,7 @@ export namespace Prisma {
     quantity?: boolean
   }
 
-  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "name" | "barcode" | "price" | "gstRate" | "quantity", ExtArgs["result"]["product"]>
+  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "clientProductId" | "name" | "barcode" | "price" | "gstRate" | "quantity", ExtArgs["result"]["product"]>
   export type ProductInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     business?: boolean | BusinessDefaultArgs<ExtArgs>
   }
@@ -4284,6 +4295,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: number
       businessId: number
+      clientProductId: string | null
       name: string
       barcode: string | null
       price: number
@@ -4715,6 +4727,7 @@ export namespace Prisma {
   interface ProductFieldRefs {
     readonly id: FieldRef<"Product", 'Int'>
     readonly businessId: FieldRef<"Product", 'Int'>
+    readonly clientProductId: FieldRef<"Product", 'String'>
     readonly name: FieldRef<"Product", 'String'>
     readonly barcode: FieldRef<"Product", 'String'>
     readonly price: FieldRef<"Product", 'Float'>
@@ -9711,6 +9724,7 @@ export namespace Prisma {
   export const ProductScalarFieldEnum: {
     id: 'id',
     businessId: 'businessId',
+    clientProductId: 'clientProductId',
     name: 'name',
     barcode: 'barcode',
     price: 'price',
@@ -10060,6 +10074,7 @@ export namespace Prisma {
     NOT?: ProductWhereInput | ProductWhereInput[]
     id?: IntFilter<"Product"> | number
     businessId?: IntFilter<"Product"> | number
+    clientProductId?: StringNullableFilter<"Product"> | string | null
     name?: StringFilter<"Product"> | string
     barcode?: StringNullableFilter<"Product"> | string | null
     price?: FloatFilter<"Product"> | number
@@ -10071,6 +10086,7 @@ export namespace Prisma {
   export type ProductOrderByWithRelationInput = {
     id?: SortOrder
     businessId?: SortOrder
+    clientProductId?: SortOrderInput | SortOrder
     name?: SortOrder
     barcode?: SortOrderInput | SortOrder
     price?: SortOrder
@@ -10082,21 +10098,24 @@ export namespace Prisma {
   export type ProductWhereUniqueInput = Prisma.AtLeast<{
     id?: number
     businessId_barcode?: ProductBusinessIdBarcodeCompoundUniqueInput
+    businessId_clientProductId?: ProductBusinessIdClientProductIdCompoundUniqueInput
     AND?: ProductWhereInput | ProductWhereInput[]
     OR?: ProductWhereInput[]
     NOT?: ProductWhereInput | ProductWhereInput[]
     businessId?: IntFilter<"Product"> | number
+    clientProductId?: StringNullableFilter<"Product"> | string | null
     name?: StringFilter<"Product"> | string
     barcode?: StringNullableFilter<"Product"> | string | null
     price?: FloatFilter<"Product"> | number
     gstRate?: FloatFilter<"Product"> | number
     quantity?: IntFilter<"Product"> | number
     business?: XOR<BusinessScalarRelationFilter, BusinessWhereInput>
-  }, "id" | "businessId_barcode">
+  }, "id" | "businessId_barcode" | "businessId_clientProductId">
 
   export type ProductOrderByWithAggregationInput = {
     id?: SortOrder
     businessId?: SortOrder
+    clientProductId?: SortOrderInput | SortOrder
     name?: SortOrder
     barcode?: SortOrderInput | SortOrder
     price?: SortOrder
@@ -10115,6 +10134,7 @@ export namespace Prisma {
     NOT?: ProductScalarWhereWithAggregatesInput | ProductScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"Product"> | number
     businessId?: IntWithAggregatesFilter<"Product"> | number
+    clientProductId?: StringNullableWithAggregatesFilter<"Product"> | string | null
     name?: StringWithAggregatesFilter<"Product"> | string
     barcode?: StringNullableWithAggregatesFilter<"Product"> | string | null
     price?: FloatWithAggregatesFilter<"Product"> | number
@@ -10587,6 +10607,7 @@ export namespace Prisma {
   }
 
   export type ProductCreateInput = {
+    clientProductId?: string | null
     name: string
     barcode?: string | null
     price: number
@@ -10598,6 +10619,7 @@ export namespace Prisma {
   export type ProductUncheckedCreateInput = {
     id?: number
     businessId: number
+    clientProductId?: string | null
     name: string
     barcode?: string | null
     price: number
@@ -10606,6 +10628,7 @@ export namespace Prisma {
   }
 
   export type ProductUpdateInput = {
+    clientProductId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
@@ -10617,6 +10640,7 @@ export namespace Prisma {
   export type ProductUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
     businessId?: IntFieldUpdateOperationsInput | number
+    clientProductId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
@@ -10627,6 +10651,7 @@ export namespace Prisma {
   export type ProductCreateManyInput = {
     id?: number
     businessId: number
+    clientProductId?: string | null
     name: string
     barcode?: string | null
     price: number
@@ -10635,6 +10660,7 @@ export namespace Prisma {
   }
 
   export type ProductUpdateManyMutationInput = {
+    clientProductId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
@@ -10645,6 +10671,7 @@ export namespace Prisma {
   export type ProductUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
     businessId?: IntFieldUpdateOperationsInput | number
+    clientProductId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
@@ -11210,9 +11237,15 @@ export namespace Prisma {
     barcode: string
   }
 
+  export type ProductBusinessIdClientProductIdCompoundUniqueInput = {
+    businessId: number
+    clientProductId: string
+  }
+
   export type ProductCountOrderByAggregateInput = {
     id?: SortOrder
     businessId?: SortOrder
+    clientProductId?: SortOrder
     name?: SortOrder
     barcode?: SortOrder
     price?: SortOrder
@@ -11231,6 +11264,7 @@ export namespace Prisma {
   export type ProductMaxOrderByAggregateInput = {
     id?: SortOrder
     businessId?: SortOrder
+    clientProductId?: SortOrder
     name?: SortOrder
     barcode?: SortOrder
     price?: SortOrder
@@ -11241,6 +11275,7 @@ export namespace Prisma {
   export type ProductMinOrderByAggregateInput = {
     id?: SortOrder
     businessId?: SortOrder
+    clientProductId?: SortOrder
     name?: SortOrder
     barcode?: SortOrder
     price?: SortOrder
@@ -12323,6 +12358,7 @@ export namespace Prisma {
   }
 
   export type ProductCreateWithoutBusinessInput = {
+    clientProductId?: string | null
     name: string
     barcode?: string | null
     price: number
@@ -12332,6 +12368,7 @@ export namespace Prisma {
 
   export type ProductUncheckedCreateWithoutBusinessInput = {
     id?: number
+    clientProductId?: string | null
     name: string
     barcode?: string | null
     price: number
@@ -12442,6 +12479,7 @@ export namespace Prisma {
     NOT?: ProductScalarWhereInput | ProductScalarWhereInput[]
     id?: IntFilter<"Product"> | number
     businessId?: IntFilter<"Product"> | number
+    clientProductId?: StringNullableFilter<"Product"> | string | null
     name?: StringFilter<"Product"> | string
     barcode?: StringNullableFilter<"Product"> | string | null
     price?: FloatFilter<"Product"> | number
@@ -12986,6 +13024,7 @@ export namespace Prisma {
 
   export type ProductCreateManyBusinessInput = {
     id?: number
+    clientProductId?: string | null
     name: string
     barcode?: string | null
     price: number
@@ -13037,6 +13076,7 @@ export namespace Prisma {
   }
 
   export type ProductUpdateWithoutBusinessInput = {
+    clientProductId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
@@ -13046,6 +13086,7 @@ export namespace Prisma {
 
   export type ProductUncheckedUpdateWithoutBusinessInput = {
     id?: IntFieldUpdateOperationsInput | number
+    clientProductId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
@@ -13055,6 +13096,7 @@ export namespace Prisma {
 
   export type ProductUncheckedUpdateManyWithoutBusinessInput = {
     id?: IntFieldUpdateOperationsInput | number
+    clientProductId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number

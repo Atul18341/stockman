@@ -148,6 +148,7 @@ exports.Prisma.BusinessScalarFieldEnum = {
 exports.Prisma.ProductScalarFieldEnum = {
   id: 'id',
   businessId: 'businessId',
+  clientProductId: 'clientProductId',
   name: 'name',
   barcode: 'barcode',
   price: 'price',

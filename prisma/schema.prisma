@@ -41,6 +41,7 @@ model Business {
 model Product {
   id         Int      @id @default(autoincrement())
   businessId Int
+  clientProductId String?
   name       String
   barcode    String?
   price      Float
@@ -49,6 +50,7 @@ model Product {
   business   Business @relation(fields: [businessId], references: [id])
 
   @@unique([businessId, barcode])
+  @@unique([businessId, clientProductId])
   @@index([businessId, name])
 }
 

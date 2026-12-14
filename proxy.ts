@@ -1,7 +1,16 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function middleware(req: NextRequest) {
+const PUBLIC_PATHS = ['/login', '/offline', '/serwist', '/icons', '/manifest.webmanifest'];
+
+export function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+
+  // Defensive guard: never block public or PWA routes
+  if (PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    return NextResponse.next();
+  }
+
   const sessionCookie = req.cookies.get('stockman_session')?.value;
 
   // Block unauthenticated requests before hitting protected routes
