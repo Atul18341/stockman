@@ -15,14 +15,19 @@ const RANGE_DAYS: Record<string, number | null> = {
   all: null,
 };
 
+function getIstDateKey(date = new Date()): string {
+  const ist = new Date(date.getTime() + 5.5 * 60 * 60 * 1000);
+  const year = ist.getUTCFullYear();
+  const month = String(ist.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(ist.getUTCDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function getIstStartOfDayUtc(daysAgo = 0): Date {
-  const istNow = new Date(
-    new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })
-  );
-  istNow.setHours(0, 0, 0, 0);
-  istNow.setDate(istNow.getDate() - daysAgo);
-  // Convert IST midnight back to UTC timestamp (IST = UTC+5:30)
-  return new Date(istNow.getTime() - 5.5 * 60 * 60 * 1000);
+  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  ist.setUTCHours(0, 0, 0, 0);
+  ist.setUTCDate(ist.getUTCDate() - daysAgo);
+  return new Date(ist.getTime() - 5.5 * 60 * 60 * 1000);
 }
 
 function DashboardFallback() {
@@ -58,6 +63,7 @@ async function DashboardContent({
 
   const days = RANGE_DAYS[activeRange];
   const fromDate = days ? getIstStartOfDayUtc(days - 1) : undefined;
+  const serverTodayKey = getIstDateKey();
 
   const [business, orders] = await Promise.all([
     prisma.business.findUnique({
@@ -126,6 +132,7 @@ async function DashboardContent({
         orders={serializedOrders}
         activeRange={activeRange}
         missingProfileFields={missingProfileFields}
+        serverTodayKey={serverTodayKey}
       />
     </AppShell>
   );

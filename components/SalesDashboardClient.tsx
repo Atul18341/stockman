@@ -14,6 +14,7 @@ import {
   TrendingUp,
   AlertTriangle,
   ArrowRight,
+  FileSpreadsheet,
 } from 'lucide-react';
 
 export type DashboardOrder = {
@@ -42,13 +43,33 @@ const RANGE_OPTIONS = [
   { key: 'all', label: 'All Time' },
 ];
 
+const MONTHS_SHORT = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
 function toIstDateKey(isoString: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(isoString));
+  const ist = new Date(new Date(isoString).getTime() + 5.5 * 60 * 60 * 1000);
+  const year = ist.getUTCFullYear();
+  const month = String(ist.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(ist.getUTCDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function formatIstDateLabel(dateKey: string): string {
+  const [y, m, d] = dateKey.split('-');
+  return `${d} ${MONTHS_SHORT[Number(m) - 1] ?? m} ${y}`;
+}
+
+function formatIstDateTime(isoString: string): string {
+  const ist = new Date(new Date(isoString).getTime() + 5.5 * 60 * 60 * 1000);
+  const day = String(ist.getUTCDate()).padStart(2, '0');
+  const month = MONTHS_SHORT[ist.getUTCMonth()];
+  let hours = ist.getUTCHours();
+  const minutes = String(ist.getUTCMinutes()).padStart(2, '0');
+  const ampm = hours >= 12 ? 'pm' : 'am';
+  hours = hours % 12 || 12;
+  return `${day} ${month}, ${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
 }
 
 function formatInr(amount: number): string {
@@ -64,17 +85,19 @@ export default function SalesDashboardClient({
   orders,
   activeRange,
   missingProfileFields = [],
+  serverTodayKey,
 }: {
   orders: DashboardOrder[];
   activeRange: string;
   missingProfileFields?: string[];
+  serverTodayKey: string;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [billType, setBillType] = useState<'all' | 'gst' | 'estimate'>('all');
   const [paymentFilter, setPaymentFilter] = useState('All');
 
-  const todayKey = useMemo(() => toIstDateKey(new Date().toISOString()), []);
+  const todayKey = serverTodayKey;
 
   // Filter invoice history client-side for instant search
   const filteredOrders = useMemo(() => {
@@ -195,9 +218,7 @@ export default function SalesDashboardClient({
 
     const rows = filteredOrders.map((o) => [
       `INV-${String(o.id).padStart(5, '0')}`,
-      new Date(o.createdAt).toLocaleString('en-IN', {
-        timeZone: 'Asia/Kolkata',
-      }),
+      formatIstDateTime(o.createdAt),
       o.customerName,
       o.customerPhone ?? '',
       o.customerGst ?? '',
@@ -264,6 +285,14 @@ export default function SalesDashboardClient({
           >
             <Download className="w-4 h-4" /> Export CSV
           </button>
+
+          <Link
+            href="/subscription-bill"
+            title="View & Download Stockman SaaS Subscription Bill"
+            className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold px-3.5 py-2.5 rounded-lg shadow-xs transition"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-indigo-600" /> Subscription Bill
+          </Link>
         </div>
       </div>
 
@@ -383,13 +412,7 @@ export default function SalesDashboardClient({
                 4,
                 Math.round((day.revenue / stats.maxDailyRevenue) * 100)
               );
-              const labelDate = new Date(
-                `${day.dateKey}T00:00:00+05:30`
-              ).toLocaleDateString('en-IN', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric',
-              });
+              const labelDate = formatIstDateLabel(day.dateKey);
 
               return (
                 <div
@@ -498,13 +521,7 @@ export default function SalesDashboardClient({
                       #INV-{String(order.id).padStart(5, '0')}
                     </td>
                     <td className="p-3 text-slate-600 whitespace-nowrap">
-                      {new Date(order.createdAt).toLocaleString('en-IN', {
-                        timeZone: 'Asia/Kolkata',
-                        day: '2-digit',
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
+                      {formatIstDateTime(order.createdAt)}
                     </td>
                     <td className="p-3">
                       <div className="font-bold text-slate-800">
@@ -543,7 +560,7 @@ export default function SalesDashboardClient({
                     </td>
                     <td className="p-3 text-right">
                       <Link
-                        href={`/print/${order.id}`}
+                        href={`/print?id=${order.clientOrderId}`}
                         className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 font-bold bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded transition"
                       >
                         <Printer className="w-3.5 h-3.5" /> Print
