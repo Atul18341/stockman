@@ -207,9 +207,39 @@ exports.Prisma.PushSubscriptionScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.SubscriptionInvoiceScalarFieldEnum = {
+  id: 'id',
+  invoiceNo: 'invoiceNo',
+  businessId: 'businessId',
+  clientName: 'clientName',
+  clientAddress: 'clientAddress',
+  clientPhone: 'clientPhone',
+  clientGstin: 'clientGstin',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  invoiceDate: 'invoiceDate',
+  paymentMode: 'paymentMode',
+  paymentStatus: 'paymentStatus',
+  paymentRef: 'paymentRef',
+  placeOfSupply: 'placeOfSupply',
+  isIntraState: 'isIntraState',
+  taxableAmount: 'taxableAmount',
+  cgstAmount: 'cgstAmount',
+  sgstAmount: 'sgstAmount',
+  igstAmount: 'igstAmount',
+  grandTotal: 'grandTotal',
+  items: 'items',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -222,6 +252,12 @@ exports.Prisma.NullsOrder = {
   last: 'last'
 };
 
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
+};
+
 
 exports.Prisma.ModelName = {
   User: 'User',
@@ -231,7 +267,8 @@ exports.Prisma.ModelName = {
   OrderItem: 'OrderItem',
   RateLimit: 'RateLimit',
   Session: 'Session',
-  PushSubscription: 'PushSubscription'
+  PushSubscription: 'PushSubscription',
+  SubscriptionInvoice: 'SubscriptionInvoice'
 };
 
 /**

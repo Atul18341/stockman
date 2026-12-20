@@ -55,26 +55,41 @@ export async function loginAction(
     return { error: 'Username and password are required.' };
   }
 
-  if (await isRateLimited(`login_${username.toLowerCase()}`)) {
-    return { error: 'Too many login attempts. Try again in 1 minute.' };
+  let redirectTo: string | null = null;
+
+  try {
+    if (await isRateLimited(`login_${username.toLowerCase()}`)) {
+      return { error: 'Too many login attempts. Try again in 1 minute.' };
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { username },
+    });
+
+    if (!user) {
+      await argon2.verify(DUMMY_HASH, password).catch(() => {});
+      return { error: 'Invalid username or password.' };
+    }
+
+    const isValid = await argon2.verify(user.password, password);
+    if (!isValid) {
+      return { error: 'Invalid username or password.' };
+    }
+
+    await createSession(user.id);
+    redirectTo = user.role === 'admin' ? '/dashboard' : '/billing';
+  } catch (err: any) {
+    console.error('REAL PRISMA ERROR (loginAction):', {
+      message: err?.message,
+      code: err?.code,
+      meta: err?.meta,
+      cause: err?.cause,
+      stack: err?.stack,
+    });
+    return { error: 'Database connection error. Please try again.' };
   }
 
-  const user = await prisma.user.findUnique({
-    where: { username },
-  });
-
-  if (!user) {
-    await argon2.verify(DUMMY_HASH, password).catch(() => {});
-    return { error: 'Invalid username or password.' };
-  }
-
-  const isValid = await argon2.verify(user.password, password);
-  if (!isValid) {
-    return { error: 'Invalid username or password.' };
-  }
-
-  await createSession(user.id);
-  redirect(user.role === 'admin' ? '/dashboard' : '/billing');
+  redirect(redirectTo);
 }
 
 export async function registerBusinessAction(
@@ -144,8 +159,14 @@ export async function registerBusinessAction(
     });
 
     await createSession(created.id);
-  } catch (err) {
-    console.error('Registration failed:', err);
+  } catch (err: any) {
+    console.error('REAL PRISMA ERROR (registerBusinessAction):', {
+      message: err?.message,
+      code: err?.code,
+      meta: err?.meta,
+      cause: err?.cause,
+      stack: err?.stack,
+    });
     return {
       error: 'Unable to create your account right now. Check your internet connection and try again.',
       values,
@@ -159,3 +180,4 @@ export async function logoutAction() {
   await destroySession();
   redirect('/login');
 }
+

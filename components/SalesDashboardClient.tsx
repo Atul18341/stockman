@@ -248,6 +248,24 @@ export default function SalesDashboardClient({
 
   return (
     <div className="p-4 md:p-6 max-w-7xl mx-auto space-y-6">
+      {/* Top Right Subscription Bill Buttons */}
+      <div className="flex flex-wrap justify-end items-center gap-3">
+        <Link
+          href="/subscription-bill"
+          title="View & Download Stockman SaaS Subscription Bill"
+          className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold px-3.5 py-2.5 rounded-lg shadow-xs transition"
+        >
+          <FileSpreadsheet className="w-4 h-4 text-indigo-600" /> My Plan
+        </Link>
+        <Link
+          href="/subscription-bill"
+          title="View & Download Stockman SaaS Subscription Bill"
+          className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold px-3.5 py-2.5 rounded-lg shadow-xs transition"
+        >
+          <FileSpreadsheet className="w-4 h-4 text-indigo-600" /> My Subscription Bill
+        </Link>
+      </div>
+
       {/* Header & Range Switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -285,14 +303,6 @@ export default function SalesDashboardClient({
           >
             <Download className="w-4 h-4" /> Export CSV
           </button>
-
-          <Link
-            href="/subscription-bill"
-            title="View & Download Stockman SaaS Subscription Bill"
-            className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold px-3.5 py-2.5 rounded-lg shadow-xs transition"
-          >
-            <FileSpreadsheet className="w-4 h-4 text-indigo-600" /> Subscription Bill
-          </Link>
         </div>
       </div>
 
@@ -576,3 +586,4 @@ export default function SalesDashboardClient({
     </div>
   );
 }
+

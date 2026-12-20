@@ -53,6 +53,11 @@ export type Session = $Result.DefaultSelection<Prisma.$SessionPayload>
  * 
  */
 export type PushSubscription = $Result.DefaultSelection<Prisma.$PushSubscriptionPayload>
+/**
+ * Model SubscriptionInvoice
+ * 
+ */
+export type SubscriptionInvoice = $Result.DefaultSelection<Prisma.$SubscriptionInvoicePayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -254,6 +259,16 @@ export class PrismaClient<
     * ```
     */
   get pushSubscription(): Prisma.PushSubscriptionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.subscriptionInvoice`: Exposes CRUD operations for the **SubscriptionInvoice** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SubscriptionInvoices
+    * const subscriptionInvoices = await prisma.subscriptionInvoice.findMany()
+    * ```
+    */
+  get subscriptionInvoice(): Prisma.SubscriptionInvoiceDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -708,7 +723,8 @@ export namespace Prisma {
     OrderItem: 'OrderItem',
     RateLimit: 'RateLimit',
     Session: 'Session',
-    PushSubscription: 'PushSubscription'
+    PushSubscription: 'PushSubscription',
+    SubscriptionInvoice: 'SubscriptionInvoice'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -724,7 +740,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "business" | "product" | "order" | "orderItem" | "rateLimit" | "session" | "pushSubscription"
+      modelProps: "user" | "business" | "product" | "order" | "orderItem" | "rateLimit" | "session" | "pushSubscription" | "subscriptionInvoice"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1320,6 +1336,80 @@ export namespace Prisma {
           }
         }
       }
+      SubscriptionInvoice: {
+        payload: Prisma.$SubscriptionInvoicePayload<ExtArgs>
+        fields: Prisma.SubscriptionInvoiceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SubscriptionInvoiceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SubscriptionInvoicePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SubscriptionInvoiceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SubscriptionInvoicePayload>
+          }
+          findFirst: {
+            args: Prisma.SubscriptionInvoiceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SubscriptionInvoicePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SubscriptionInvoiceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SubscriptionInvoicePayload>
+          }
+          findMany: {
+            args: Prisma.SubscriptionInvoiceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SubscriptionInvoicePayload>[]
+          }
+          create: {
+            args: Prisma.SubscriptionInvoiceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SubscriptionInvoicePayload>
+          }
+          createMany: {
+            args: Prisma.SubscriptionInvoiceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SubscriptionInvoiceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SubscriptionInvoicePayload>[]
+          }
+          delete: {
+            args: Prisma.SubscriptionInvoiceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SubscriptionInvoicePayload>
+          }
+          update: {
+            args: Prisma.SubscriptionInvoiceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SubscriptionInvoicePayload>
+          }
+          deleteMany: {
+            args: Prisma.SubscriptionInvoiceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SubscriptionInvoiceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SubscriptionInvoiceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SubscriptionInvoicePayload>[]
+          }
+          upsert: {
+            args: Prisma.SubscriptionInvoiceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SubscriptionInvoicePayload>
+          }
+          aggregate: {
+            args: Prisma.SubscriptionInvoiceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSubscriptionInvoice>
+          }
+          groupBy: {
+            args: Prisma.SubscriptionInvoiceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SubscriptionInvoiceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SubscriptionInvoiceCountArgs<ExtArgs>
+            result: $Utils.Optional<SubscriptionInvoiceCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1451,6 +1541,7 @@ export namespace Prisma {
     rateLimit?: RateLimitOmit
     session?: SessionOmit
     pushSubscription?: PushSubscriptionOmit
+    subscriptionInvoice?: SubscriptionInvoiceOmit
   }
 
   /* Types for Logging */
@@ -1583,12 +1674,14 @@ export namespace Prisma {
     users: number
     products: number
     orders: number
+    subscriptionInvoices: number
   }
 
   export type BusinessCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     users?: boolean | BusinessCountOutputTypeCountUsersArgs
     products?: boolean | BusinessCountOutputTypeCountProductsArgs
     orders?: boolean | BusinessCountOutputTypeCountOrdersArgs
+    subscriptionInvoices?: boolean | BusinessCountOutputTypeCountSubscriptionInvoicesArgs
   }
 
   // Custom InputTypes
@@ -1621,6 +1714,13 @@ export namespace Prisma {
    */
   export type BusinessCountOutputTypeCountOrdersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: OrderWhereInput
+  }
+
+  /**
+   * BusinessCountOutputType without action
+   */
+  export type BusinessCountOutputTypeCountSubscriptionInvoicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SubscriptionInvoiceWhereInput
   }
 
 
@@ -3124,6 +3224,7 @@ export namespace Prisma {
     users?: boolean | Business$usersArgs<ExtArgs>
     products?: boolean | Business$productsArgs<ExtArgs>
     orders?: boolean | Business$ordersArgs<ExtArgs>
+    subscriptionInvoices?: boolean | Business$subscriptionInvoicesArgs<ExtArgs>
     _count?: boolean | BusinessCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["business"]>
 
@@ -3180,6 +3281,7 @@ export namespace Prisma {
     users?: boolean | Business$usersArgs<ExtArgs>
     products?: boolean | Business$productsArgs<ExtArgs>
     orders?: boolean | Business$ordersArgs<ExtArgs>
+    subscriptionInvoices?: boolean | Business$subscriptionInvoicesArgs<ExtArgs>
     _count?: boolean | BusinessCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type BusinessIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -3191,6 +3293,7 @@ export namespace Prisma {
       users: Prisma.$UserPayload<ExtArgs>[]
       products: Prisma.$ProductPayload<ExtArgs>[]
       orders: Prisma.$OrderPayload<ExtArgs>[]
+      subscriptionInvoices: Prisma.$SubscriptionInvoicePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -3603,6 +3706,7 @@ export namespace Prisma {
     users<T extends Business$usersArgs<ExtArgs> = {}>(args?: Subset<T, Business$usersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     products<T extends Business$productsArgs<ExtArgs> = {}>(args?: Subset<T, Business$productsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     orders<T extends Business$ordersArgs<ExtArgs> = {}>(args?: Subset<T, Business$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    subscriptionInvoices<T extends Business$subscriptionInvoicesArgs<ExtArgs> = {}>(args?: Subset<T, Business$subscriptionInvoicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SubscriptionInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4107,6 +4211,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: OrderScalarFieldEnum | OrderScalarFieldEnum[]
+  }
+
+  /**
+   * Business.subscriptionInvoices
+   */
+  export type Business$subscriptionInvoicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceInclude<ExtArgs> | null
+    where?: SubscriptionInvoiceWhereInput
+    orderBy?: SubscriptionInvoiceOrderByWithRelationInput | SubscriptionInvoiceOrderByWithRelationInput[]
+    cursor?: SubscriptionInvoiceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SubscriptionInvoiceScalarFieldEnum | SubscriptionInvoiceScalarFieldEnum[]
   }
 
   /**
@@ -10936,6 +11064,1357 @@ export namespace Prisma {
 
 
   /**
+   * Model SubscriptionInvoice
+   */
+
+  export type AggregateSubscriptionInvoice = {
+    _count: SubscriptionInvoiceCountAggregateOutputType | null
+    _avg: SubscriptionInvoiceAvgAggregateOutputType | null
+    _sum: SubscriptionInvoiceSumAggregateOutputType | null
+    _min: SubscriptionInvoiceMinAggregateOutputType | null
+    _max: SubscriptionInvoiceMaxAggregateOutputType | null
+  }
+
+  export type SubscriptionInvoiceAvgAggregateOutputType = {
+    id: number | null
+    businessId: number | null
+    taxableAmount: number | null
+    cgstAmount: number | null
+    sgstAmount: number | null
+    igstAmount: number | null
+    grandTotal: number | null
+  }
+
+  export type SubscriptionInvoiceSumAggregateOutputType = {
+    id: number | null
+    businessId: number | null
+    taxableAmount: number | null
+    cgstAmount: number | null
+    sgstAmount: number | null
+    igstAmount: number | null
+    grandTotal: number | null
+  }
+
+  export type SubscriptionInvoiceMinAggregateOutputType = {
+    id: number | null
+    invoiceNo: string | null
+    businessId: number | null
+    clientName: string | null
+    clientAddress: string | null
+    clientPhone: string | null
+    clientGstin: string | null
+    periodStart: Date | null
+    periodEnd: Date | null
+    invoiceDate: Date | null
+    paymentMode: string | null
+    paymentStatus: string | null
+    paymentRef: string | null
+    placeOfSupply: string | null
+    isIntraState: boolean | null
+    taxableAmount: number | null
+    cgstAmount: number | null
+    sgstAmount: number | null
+    igstAmount: number | null
+    grandTotal: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SubscriptionInvoiceMaxAggregateOutputType = {
+    id: number | null
+    invoiceNo: string | null
+    businessId: number | null
+    clientName: string | null
+    clientAddress: string | null
+    clientPhone: string | null
+    clientGstin: string | null
+    periodStart: Date | null
+    periodEnd: Date | null
+    invoiceDate: Date | null
+    paymentMode: string | null
+    paymentStatus: string | null
+    paymentRef: string | null
+    placeOfSupply: string | null
+    isIntraState: boolean | null
+    taxableAmount: number | null
+    cgstAmount: number | null
+    sgstAmount: number | null
+    igstAmount: number | null
+    grandTotal: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SubscriptionInvoiceCountAggregateOutputType = {
+    id: number
+    invoiceNo: number
+    businessId: number
+    clientName: number
+    clientAddress: number
+    clientPhone: number
+    clientGstin: number
+    periodStart: number
+    periodEnd: number
+    invoiceDate: number
+    paymentMode: number
+    paymentStatus: number
+    paymentRef: number
+    placeOfSupply: number
+    isIntraState: number
+    taxableAmount: number
+    cgstAmount: number
+    sgstAmount: number
+    igstAmount: number
+    grandTotal: number
+    items: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SubscriptionInvoiceAvgAggregateInputType = {
+    id?: true
+    businessId?: true
+    taxableAmount?: true
+    cgstAmount?: true
+    sgstAmount?: true
+    igstAmount?: true
+    grandTotal?: true
+  }
+
+  export type SubscriptionInvoiceSumAggregateInputType = {
+    id?: true
+    businessId?: true
+    taxableAmount?: true
+    cgstAmount?: true
+    sgstAmount?: true
+    igstAmount?: true
+    grandTotal?: true
+  }
+
+  export type SubscriptionInvoiceMinAggregateInputType = {
+    id?: true
+    invoiceNo?: true
+    businessId?: true
+    clientName?: true
+    clientAddress?: true
+    clientPhone?: true
+    clientGstin?: true
+    periodStart?: true
+    periodEnd?: true
+    invoiceDate?: true
+    paymentMode?: true
+    paymentStatus?: true
+    paymentRef?: true
+    placeOfSupply?: true
+    isIntraState?: true
+    taxableAmount?: true
+    cgstAmount?: true
+    sgstAmount?: true
+    igstAmount?: true
+    grandTotal?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SubscriptionInvoiceMaxAggregateInputType = {
+    id?: true
+    invoiceNo?: true
+    businessId?: true
+    clientName?: true
+    clientAddress?: true
+    clientPhone?: true
+    clientGstin?: true
+    periodStart?: true
+    periodEnd?: true
+    invoiceDate?: true
+    paymentMode?: true
+    paymentStatus?: true
+    paymentRef?: true
+    placeOfSupply?: true
+    isIntraState?: true
+    taxableAmount?: true
+    cgstAmount?: true
+    sgstAmount?: true
+    igstAmount?: true
+    grandTotal?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SubscriptionInvoiceCountAggregateInputType = {
+    id?: true
+    invoiceNo?: true
+    businessId?: true
+    clientName?: true
+    clientAddress?: true
+    clientPhone?: true
+    clientGstin?: true
+    periodStart?: true
+    periodEnd?: true
+    invoiceDate?: true
+    paymentMode?: true
+    paymentStatus?: true
+    paymentRef?: true
+    placeOfSupply?: true
+    isIntraState?: true
+    taxableAmount?: true
+    cgstAmount?: true
+    sgstAmount?: true
+    igstAmount?: true
+    grandTotal?: true
+    items?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SubscriptionInvoiceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SubscriptionInvoice to aggregate.
+     */
+    where?: SubscriptionInvoiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SubscriptionInvoices to fetch.
+     */
+    orderBy?: SubscriptionInvoiceOrderByWithRelationInput | SubscriptionInvoiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SubscriptionInvoiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SubscriptionInvoices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SubscriptionInvoices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SubscriptionInvoices
+    **/
+    _count?: true | SubscriptionInvoiceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SubscriptionInvoiceAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SubscriptionInvoiceSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SubscriptionInvoiceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SubscriptionInvoiceMaxAggregateInputType
+  }
+
+  export type GetSubscriptionInvoiceAggregateType<T extends SubscriptionInvoiceAggregateArgs> = {
+        [P in keyof T & keyof AggregateSubscriptionInvoice]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSubscriptionInvoice[P]>
+      : GetScalarType<T[P], AggregateSubscriptionInvoice[P]>
+  }
+
+
+
+
+  export type SubscriptionInvoiceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SubscriptionInvoiceWhereInput
+    orderBy?: SubscriptionInvoiceOrderByWithAggregationInput | SubscriptionInvoiceOrderByWithAggregationInput[]
+    by: SubscriptionInvoiceScalarFieldEnum[] | SubscriptionInvoiceScalarFieldEnum
+    having?: SubscriptionInvoiceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SubscriptionInvoiceCountAggregateInputType | true
+    _avg?: SubscriptionInvoiceAvgAggregateInputType
+    _sum?: SubscriptionInvoiceSumAggregateInputType
+    _min?: SubscriptionInvoiceMinAggregateInputType
+    _max?: SubscriptionInvoiceMaxAggregateInputType
+  }
+
+  export type SubscriptionInvoiceGroupByOutputType = {
+    id: number
+    invoiceNo: string
+    businessId: number
+    clientName: string
+    clientAddress: string | null
+    clientPhone: string | null
+    clientGstin: string | null
+    periodStart: Date
+    periodEnd: Date
+    invoiceDate: Date
+    paymentMode: string
+    paymentStatus: string
+    paymentRef: string | null
+    placeOfSupply: string
+    isIntraState: boolean
+    taxableAmount: number
+    cgstAmount: number
+    sgstAmount: number
+    igstAmount: number
+    grandTotal: number
+    items: JsonValue
+    createdAt: Date
+    updatedAt: Date
+    _count: SubscriptionInvoiceCountAggregateOutputType | null
+    _avg: SubscriptionInvoiceAvgAggregateOutputType | null
+    _sum: SubscriptionInvoiceSumAggregateOutputType | null
+    _min: SubscriptionInvoiceMinAggregateOutputType | null
+    _max: SubscriptionInvoiceMaxAggregateOutputType | null
+  }
+
+  type GetSubscriptionInvoiceGroupByPayload<T extends SubscriptionInvoiceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SubscriptionInvoiceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SubscriptionInvoiceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SubscriptionInvoiceGroupByOutputType[P]>
+            : GetScalarType<T[P], SubscriptionInvoiceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SubscriptionInvoiceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    invoiceNo?: boolean
+    businessId?: boolean
+    clientName?: boolean
+    clientAddress?: boolean
+    clientPhone?: boolean
+    clientGstin?: boolean
+    periodStart?: boolean
+    periodEnd?: boolean
+    invoiceDate?: boolean
+    paymentMode?: boolean
+    paymentStatus?: boolean
+    paymentRef?: boolean
+    placeOfSupply?: boolean
+    isIntraState?: boolean
+    taxableAmount?: boolean
+    cgstAmount?: boolean
+    sgstAmount?: boolean
+    igstAmount?: boolean
+    grandTotal?: boolean
+    items?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    business?: boolean | BusinessDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["subscriptionInvoice"]>
+
+  export type SubscriptionInvoiceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    invoiceNo?: boolean
+    businessId?: boolean
+    clientName?: boolean
+    clientAddress?: boolean
+    clientPhone?: boolean
+    clientGstin?: boolean
+    periodStart?: boolean
+    periodEnd?: boolean
+    invoiceDate?: boolean
+    paymentMode?: boolean
+    paymentStatus?: boolean
+    paymentRef?: boolean
+    placeOfSupply?: boolean
+    isIntraState?: boolean
+    taxableAmount?: boolean
+    cgstAmount?: boolean
+    sgstAmount?: boolean
+    igstAmount?: boolean
+    grandTotal?: boolean
+    items?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    business?: boolean | BusinessDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["subscriptionInvoice"]>
+
+  export type SubscriptionInvoiceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    invoiceNo?: boolean
+    businessId?: boolean
+    clientName?: boolean
+    clientAddress?: boolean
+    clientPhone?: boolean
+    clientGstin?: boolean
+    periodStart?: boolean
+    periodEnd?: boolean
+    invoiceDate?: boolean
+    paymentMode?: boolean
+    paymentStatus?: boolean
+    paymentRef?: boolean
+    placeOfSupply?: boolean
+    isIntraState?: boolean
+    taxableAmount?: boolean
+    cgstAmount?: boolean
+    sgstAmount?: boolean
+    igstAmount?: boolean
+    grandTotal?: boolean
+    items?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    business?: boolean | BusinessDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["subscriptionInvoice"]>
+
+  export type SubscriptionInvoiceSelectScalar = {
+    id?: boolean
+    invoiceNo?: boolean
+    businessId?: boolean
+    clientName?: boolean
+    clientAddress?: boolean
+    clientPhone?: boolean
+    clientGstin?: boolean
+    periodStart?: boolean
+    periodEnd?: boolean
+    invoiceDate?: boolean
+    paymentMode?: boolean
+    paymentStatus?: boolean
+    paymentRef?: boolean
+    placeOfSupply?: boolean
+    isIntraState?: boolean
+    taxableAmount?: boolean
+    cgstAmount?: boolean
+    sgstAmount?: boolean
+    igstAmount?: boolean
+    grandTotal?: boolean
+    items?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SubscriptionInvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invoiceNo" | "businessId" | "clientName" | "clientAddress" | "clientPhone" | "clientGstin" | "periodStart" | "periodEnd" | "invoiceDate" | "paymentMode" | "paymentStatus" | "paymentRef" | "placeOfSupply" | "isIntraState" | "taxableAmount" | "cgstAmount" | "sgstAmount" | "igstAmount" | "grandTotal" | "items" | "createdAt" | "updatedAt", ExtArgs["result"]["subscriptionInvoice"]>
+  export type SubscriptionInvoiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    business?: boolean | BusinessDefaultArgs<ExtArgs>
+  }
+  export type SubscriptionInvoiceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    business?: boolean | BusinessDefaultArgs<ExtArgs>
+  }
+  export type SubscriptionInvoiceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    business?: boolean | BusinessDefaultArgs<ExtArgs>
+  }
+
+  export type $SubscriptionInvoicePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SubscriptionInvoice"
+    objects: {
+      business: Prisma.$BusinessPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      invoiceNo: string
+      businessId: number
+      clientName: string
+      clientAddress: string | null
+      clientPhone: string | null
+      clientGstin: string | null
+      periodStart: Date
+      periodEnd: Date
+      invoiceDate: Date
+      paymentMode: string
+      paymentStatus: string
+      paymentRef: string | null
+      placeOfSupply: string
+      isIntraState: boolean
+      taxableAmount: number
+      cgstAmount: number
+      sgstAmount: number
+      igstAmount: number
+      grandTotal: number
+      items: Prisma.JsonValue
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["subscriptionInvoice"]>
+    composites: {}
+  }
+
+  type SubscriptionInvoiceGetPayload<S extends boolean | null | undefined | SubscriptionInvoiceDefaultArgs> = $Result.GetResult<Prisma.$SubscriptionInvoicePayload, S>
+
+  type SubscriptionInvoiceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SubscriptionInvoiceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SubscriptionInvoiceCountAggregateInputType | true
+    }
+
+  export interface SubscriptionInvoiceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SubscriptionInvoice'], meta: { name: 'SubscriptionInvoice' } }
+    /**
+     * Find zero or one SubscriptionInvoice that matches the filter.
+     * @param {SubscriptionInvoiceFindUniqueArgs} args - Arguments to find a SubscriptionInvoice
+     * @example
+     * // Get one SubscriptionInvoice
+     * const subscriptionInvoice = await prisma.subscriptionInvoice.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SubscriptionInvoiceFindUniqueArgs>(args: SelectSubset<T, SubscriptionInvoiceFindUniqueArgs<ExtArgs>>): Prisma__SubscriptionInvoiceClient<$Result.GetResult<Prisma.$SubscriptionInvoicePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SubscriptionInvoice that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SubscriptionInvoiceFindUniqueOrThrowArgs} args - Arguments to find a SubscriptionInvoice
+     * @example
+     * // Get one SubscriptionInvoice
+     * const subscriptionInvoice = await prisma.subscriptionInvoice.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SubscriptionInvoiceFindUniqueOrThrowArgs>(args: SelectSubset<T, SubscriptionInvoiceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SubscriptionInvoiceClient<$Result.GetResult<Prisma.$SubscriptionInvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SubscriptionInvoice that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SubscriptionInvoiceFindFirstArgs} args - Arguments to find a SubscriptionInvoice
+     * @example
+     * // Get one SubscriptionInvoice
+     * const subscriptionInvoice = await prisma.subscriptionInvoice.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SubscriptionInvoiceFindFirstArgs>(args?: SelectSubset<T, SubscriptionInvoiceFindFirstArgs<ExtArgs>>): Prisma__SubscriptionInvoiceClient<$Result.GetResult<Prisma.$SubscriptionInvoicePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SubscriptionInvoice that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SubscriptionInvoiceFindFirstOrThrowArgs} args - Arguments to find a SubscriptionInvoice
+     * @example
+     * // Get one SubscriptionInvoice
+     * const subscriptionInvoice = await prisma.subscriptionInvoice.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SubscriptionInvoiceFindFirstOrThrowArgs>(args?: SelectSubset<T, SubscriptionInvoiceFindFirstOrThrowArgs<ExtArgs>>): Prisma__SubscriptionInvoiceClient<$Result.GetResult<Prisma.$SubscriptionInvoicePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SubscriptionInvoices that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SubscriptionInvoiceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SubscriptionInvoices
+     * const subscriptionInvoices = await prisma.subscriptionInvoice.findMany()
+     * 
+     * // Get first 10 SubscriptionInvoices
+     * const subscriptionInvoices = await prisma.subscriptionInvoice.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const subscriptionInvoiceWithIdOnly = await prisma.subscriptionInvoice.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SubscriptionInvoiceFindManyArgs>(args?: SelectSubset<T, SubscriptionInvoiceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SubscriptionInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SubscriptionInvoice.
+     * @param {SubscriptionInvoiceCreateArgs} args - Arguments to create a SubscriptionInvoice.
+     * @example
+     * // Create one SubscriptionInvoice
+     * const SubscriptionInvoice = await prisma.subscriptionInvoice.create({
+     *   data: {
+     *     // ... data to create a SubscriptionInvoice
+     *   }
+     * })
+     * 
+     */
+    create<T extends SubscriptionInvoiceCreateArgs>(args: SelectSubset<T, SubscriptionInvoiceCreateArgs<ExtArgs>>): Prisma__SubscriptionInvoiceClient<$Result.GetResult<Prisma.$SubscriptionInvoicePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SubscriptionInvoices.
+     * @param {SubscriptionInvoiceCreateManyArgs} args - Arguments to create many SubscriptionInvoices.
+     * @example
+     * // Create many SubscriptionInvoices
+     * const subscriptionInvoice = await prisma.subscriptionInvoice.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SubscriptionInvoiceCreateManyArgs>(args?: SelectSubset<T, SubscriptionInvoiceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SubscriptionInvoices and returns the data saved in the database.
+     * @param {SubscriptionInvoiceCreateManyAndReturnArgs} args - Arguments to create many SubscriptionInvoices.
+     * @example
+     * // Create many SubscriptionInvoices
+     * const subscriptionInvoice = await prisma.subscriptionInvoice.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SubscriptionInvoices and only return the `id`
+     * const subscriptionInvoiceWithIdOnly = await prisma.subscriptionInvoice.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SubscriptionInvoiceCreateManyAndReturnArgs>(args?: SelectSubset<T, SubscriptionInvoiceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SubscriptionInvoicePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SubscriptionInvoice.
+     * @param {SubscriptionInvoiceDeleteArgs} args - Arguments to delete one SubscriptionInvoice.
+     * @example
+     * // Delete one SubscriptionInvoice
+     * const SubscriptionInvoice = await prisma.subscriptionInvoice.delete({
+     *   where: {
+     *     // ... filter to delete one SubscriptionInvoice
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SubscriptionInvoiceDeleteArgs>(args: SelectSubset<T, SubscriptionInvoiceDeleteArgs<ExtArgs>>): Prisma__SubscriptionInvoiceClient<$Result.GetResult<Prisma.$SubscriptionInvoicePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SubscriptionInvoice.
+     * @param {SubscriptionInvoiceUpdateArgs} args - Arguments to update one SubscriptionInvoice.
+     * @example
+     * // Update one SubscriptionInvoice
+     * const subscriptionInvoice = await prisma.subscriptionInvoice.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SubscriptionInvoiceUpdateArgs>(args: SelectSubset<T, SubscriptionInvoiceUpdateArgs<ExtArgs>>): Prisma__SubscriptionInvoiceClient<$Result.GetResult<Prisma.$SubscriptionInvoicePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SubscriptionInvoices.
+     * @param {SubscriptionInvoiceDeleteManyArgs} args - Arguments to filter SubscriptionInvoices to delete.
+     * @example
+     * // Delete a few SubscriptionInvoices
+     * const { count } = await prisma.subscriptionInvoice.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SubscriptionInvoiceDeleteManyArgs>(args?: SelectSubset<T, SubscriptionInvoiceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SubscriptionInvoices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SubscriptionInvoiceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SubscriptionInvoices
+     * const subscriptionInvoice = await prisma.subscriptionInvoice.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SubscriptionInvoiceUpdateManyArgs>(args: SelectSubset<T, SubscriptionInvoiceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SubscriptionInvoices and returns the data updated in the database.
+     * @param {SubscriptionInvoiceUpdateManyAndReturnArgs} args - Arguments to update many SubscriptionInvoices.
+     * @example
+     * // Update many SubscriptionInvoices
+     * const subscriptionInvoice = await prisma.subscriptionInvoice.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SubscriptionInvoices and only return the `id`
+     * const subscriptionInvoiceWithIdOnly = await prisma.subscriptionInvoice.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SubscriptionInvoiceUpdateManyAndReturnArgs>(args: SelectSubset<T, SubscriptionInvoiceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SubscriptionInvoicePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SubscriptionInvoice.
+     * @param {SubscriptionInvoiceUpsertArgs} args - Arguments to update or create a SubscriptionInvoice.
+     * @example
+     * // Update or create a SubscriptionInvoice
+     * const subscriptionInvoice = await prisma.subscriptionInvoice.upsert({
+     *   create: {
+     *     // ... data to create a SubscriptionInvoice
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SubscriptionInvoice we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SubscriptionInvoiceUpsertArgs>(args: SelectSubset<T, SubscriptionInvoiceUpsertArgs<ExtArgs>>): Prisma__SubscriptionInvoiceClient<$Result.GetResult<Prisma.$SubscriptionInvoicePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SubscriptionInvoices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SubscriptionInvoiceCountArgs} args - Arguments to filter SubscriptionInvoices to count.
+     * @example
+     * // Count the number of SubscriptionInvoices
+     * const count = await prisma.subscriptionInvoice.count({
+     *   where: {
+     *     // ... the filter for the SubscriptionInvoices we want to count
+     *   }
+     * })
+    **/
+    count<T extends SubscriptionInvoiceCountArgs>(
+      args?: Subset<T, SubscriptionInvoiceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SubscriptionInvoiceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SubscriptionInvoice.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SubscriptionInvoiceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SubscriptionInvoiceAggregateArgs>(args: Subset<T, SubscriptionInvoiceAggregateArgs>): Prisma.PrismaPromise<GetSubscriptionInvoiceAggregateType<T>>
+
+    /**
+     * Group by SubscriptionInvoice.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SubscriptionInvoiceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SubscriptionInvoiceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SubscriptionInvoiceGroupByArgs['orderBy'] }
+        : { orderBy?: SubscriptionInvoiceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SubscriptionInvoiceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSubscriptionInvoiceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SubscriptionInvoice model
+   */
+  readonly fields: SubscriptionInvoiceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SubscriptionInvoice.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SubscriptionInvoiceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    business<T extends BusinessDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BusinessDefaultArgs<ExtArgs>>): Prisma__BusinessClient<$Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SubscriptionInvoice model
+   */
+  interface SubscriptionInvoiceFieldRefs {
+    readonly id: FieldRef<"SubscriptionInvoice", 'Int'>
+    readonly invoiceNo: FieldRef<"SubscriptionInvoice", 'String'>
+    readonly businessId: FieldRef<"SubscriptionInvoice", 'Int'>
+    readonly clientName: FieldRef<"SubscriptionInvoice", 'String'>
+    readonly clientAddress: FieldRef<"SubscriptionInvoice", 'String'>
+    readonly clientPhone: FieldRef<"SubscriptionInvoice", 'String'>
+    readonly clientGstin: FieldRef<"SubscriptionInvoice", 'String'>
+    readonly periodStart: FieldRef<"SubscriptionInvoice", 'DateTime'>
+    readonly periodEnd: FieldRef<"SubscriptionInvoice", 'DateTime'>
+    readonly invoiceDate: FieldRef<"SubscriptionInvoice", 'DateTime'>
+    readonly paymentMode: FieldRef<"SubscriptionInvoice", 'String'>
+    readonly paymentStatus: FieldRef<"SubscriptionInvoice", 'String'>
+    readonly paymentRef: FieldRef<"SubscriptionInvoice", 'String'>
+    readonly placeOfSupply: FieldRef<"SubscriptionInvoice", 'String'>
+    readonly isIntraState: FieldRef<"SubscriptionInvoice", 'Boolean'>
+    readonly taxableAmount: FieldRef<"SubscriptionInvoice", 'Float'>
+    readonly cgstAmount: FieldRef<"SubscriptionInvoice", 'Float'>
+    readonly sgstAmount: FieldRef<"SubscriptionInvoice", 'Float'>
+    readonly igstAmount: FieldRef<"SubscriptionInvoice", 'Float'>
+    readonly grandTotal: FieldRef<"SubscriptionInvoice", 'Float'>
+    readonly items: FieldRef<"SubscriptionInvoice", 'Json'>
+    readonly createdAt: FieldRef<"SubscriptionInvoice", 'DateTime'>
+    readonly updatedAt: FieldRef<"SubscriptionInvoice", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SubscriptionInvoice findUnique
+   */
+  export type SubscriptionInvoiceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceInclude<ExtArgs> | null
+    /**
+     * Filter, which SubscriptionInvoice to fetch.
+     */
+    where: SubscriptionInvoiceWhereUniqueInput
+  }
+
+  /**
+   * SubscriptionInvoice findUniqueOrThrow
+   */
+  export type SubscriptionInvoiceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceInclude<ExtArgs> | null
+    /**
+     * Filter, which SubscriptionInvoice to fetch.
+     */
+    where: SubscriptionInvoiceWhereUniqueInput
+  }
+
+  /**
+   * SubscriptionInvoice findFirst
+   */
+  export type SubscriptionInvoiceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceInclude<ExtArgs> | null
+    /**
+     * Filter, which SubscriptionInvoice to fetch.
+     */
+    where?: SubscriptionInvoiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SubscriptionInvoices to fetch.
+     */
+    orderBy?: SubscriptionInvoiceOrderByWithRelationInput | SubscriptionInvoiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SubscriptionInvoices.
+     */
+    cursor?: SubscriptionInvoiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SubscriptionInvoices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SubscriptionInvoices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SubscriptionInvoices.
+     */
+    distinct?: SubscriptionInvoiceScalarFieldEnum | SubscriptionInvoiceScalarFieldEnum[]
+  }
+
+  /**
+   * SubscriptionInvoice findFirstOrThrow
+   */
+  export type SubscriptionInvoiceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceInclude<ExtArgs> | null
+    /**
+     * Filter, which SubscriptionInvoice to fetch.
+     */
+    where?: SubscriptionInvoiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SubscriptionInvoices to fetch.
+     */
+    orderBy?: SubscriptionInvoiceOrderByWithRelationInput | SubscriptionInvoiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SubscriptionInvoices.
+     */
+    cursor?: SubscriptionInvoiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SubscriptionInvoices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SubscriptionInvoices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SubscriptionInvoices.
+     */
+    distinct?: SubscriptionInvoiceScalarFieldEnum | SubscriptionInvoiceScalarFieldEnum[]
+  }
+
+  /**
+   * SubscriptionInvoice findMany
+   */
+  export type SubscriptionInvoiceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceInclude<ExtArgs> | null
+    /**
+     * Filter, which SubscriptionInvoices to fetch.
+     */
+    where?: SubscriptionInvoiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SubscriptionInvoices to fetch.
+     */
+    orderBy?: SubscriptionInvoiceOrderByWithRelationInput | SubscriptionInvoiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SubscriptionInvoices.
+     */
+    cursor?: SubscriptionInvoiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SubscriptionInvoices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SubscriptionInvoices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SubscriptionInvoices.
+     */
+    distinct?: SubscriptionInvoiceScalarFieldEnum | SubscriptionInvoiceScalarFieldEnum[]
+  }
+
+  /**
+   * SubscriptionInvoice create
+   */
+  export type SubscriptionInvoiceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SubscriptionInvoice.
+     */
+    data: XOR<SubscriptionInvoiceCreateInput, SubscriptionInvoiceUncheckedCreateInput>
+  }
+
+  /**
+   * SubscriptionInvoice createMany
+   */
+  export type SubscriptionInvoiceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SubscriptionInvoices.
+     */
+    data: SubscriptionInvoiceCreateManyInput | SubscriptionInvoiceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SubscriptionInvoice createManyAndReturn
+   */
+  export type SubscriptionInvoiceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * The data used to create many SubscriptionInvoices.
+     */
+    data: SubscriptionInvoiceCreateManyInput | SubscriptionInvoiceCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SubscriptionInvoice update
+   */
+  export type SubscriptionInvoiceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SubscriptionInvoice.
+     */
+    data: XOR<SubscriptionInvoiceUpdateInput, SubscriptionInvoiceUncheckedUpdateInput>
+    /**
+     * Choose, which SubscriptionInvoice to update.
+     */
+    where: SubscriptionInvoiceWhereUniqueInput
+  }
+
+  /**
+   * SubscriptionInvoice updateMany
+   */
+  export type SubscriptionInvoiceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SubscriptionInvoices.
+     */
+    data: XOR<SubscriptionInvoiceUpdateManyMutationInput, SubscriptionInvoiceUncheckedUpdateManyInput>
+    /**
+     * Filter which SubscriptionInvoices to update
+     */
+    where?: SubscriptionInvoiceWhereInput
+    /**
+     * Limit how many SubscriptionInvoices to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SubscriptionInvoice updateManyAndReturn
+   */
+  export type SubscriptionInvoiceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * The data used to update SubscriptionInvoices.
+     */
+    data: XOR<SubscriptionInvoiceUpdateManyMutationInput, SubscriptionInvoiceUncheckedUpdateManyInput>
+    /**
+     * Filter which SubscriptionInvoices to update
+     */
+    where?: SubscriptionInvoiceWhereInput
+    /**
+     * Limit how many SubscriptionInvoices to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SubscriptionInvoice upsert
+   */
+  export type SubscriptionInvoiceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SubscriptionInvoice to update in case it exists.
+     */
+    where: SubscriptionInvoiceWhereUniqueInput
+    /**
+     * In case the SubscriptionInvoice found by the `where` argument doesn't exist, create a new SubscriptionInvoice with this data.
+     */
+    create: XOR<SubscriptionInvoiceCreateInput, SubscriptionInvoiceUncheckedCreateInput>
+    /**
+     * In case the SubscriptionInvoice was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SubscriptionInvoiceUpdateInput, SubscriptionInvoiceUncheckedUpdateInput>
+  }
+
+  /**
+   * SubscriptionInvoice delete
+   */
+  export type SubscriptionInvoiceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceInclude<ExtArgs> | null
+    /**
+     * Filter which SubscriptionInvoice to delete.
+     */
+    where: SubscriptionInvoiceWhereUniqueInput
+  }
+
+  /**
+   * SubscriptionInvoice deleteMany
+   */
+  export type SubscriptionInvoiceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SubscriptionInvoices to delete
+     */
+    where?: SubscriptionInvoiceWhereInput
+    /**
+     * Limit how many SubscriptionInvoices to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SubscriptionInvoice without action
+   */
+  export type SubscriptionInvoiceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SubscriptionInvoice
+     */
+    select?: SubscriptionInvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SubscriptionInvoice
+     */
+    omit?: SubscriptionInvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SubscriptionInvoiceInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -11060,12 +12539,48 @@ export namespace Prisma {
   export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
 
 
+  export const SubscriptionInvoiceScalarFieldEnum: {
+    id: 'id',
+    invoiceNo: 'invoiceNo',
+    businessId: 'businessId',
+    clientName: 'clientName',
+    clientAddress: 'clientAddress',
+    clientPhone: 'clientPhone',
+    clientGstin: 'clientGstin',
+    periodStart: 'periodStart',
+    periodEnd: 'periodEnd',
+    invoiceDate: 'invoiceDate',
+    paymentMode: 'paymentMode',
+    paymentStatus: 'paymentStatus',
+    paymentRef: 'paymentRef',
+    placeOfSupply: 'placeOfSupply',
+    isIntraState: 'isIntraState',
+    taxableAmount: 'taxableAmount',
+    cgstAmount: 'cgstAmount',
+    sgstAmount: 'sgstAmount',
+    igstAmount: 'igstAmount',
+    grandTotal: 'grandTotal',
+    items: 'items',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SubscriptionInvoiceScalarFieldEnum = (typeof SubscriptionInvoiceScalarFieldEnum)[keyof typeof SubscriptionInvoiceScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
   };
 
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+  export const JsonNullValueInput: {
+    JsonNull: typeof JsonNull
+  };
+
+  export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
   export const QueryMode: {
@@ -11082,6 +12597,15 @@ export namespace Prisma {
   };
 
   export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+  export const JsonNullValueFilter: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull,
+    AnyNull: typeof AnyNull
+  };
+
+  export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
   /**
@@ -11163,6 +12687,20 @@ export namespace Prisma {
    * Reference to a field of type 'BigInt[]'
    */
   export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+  /**
+   * Reference to a field of type 'QueryMode'
+   */
+  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
   /**
    * Deep Input Types
@@ -11260,6 +12798,7 @@ export namespace Prisma {
     users?: UserListRelationFilter
     products?: ProductListRelationFilter
     orders?: OrderListRelationFilter
+    subscriptionInvoices?: SubscriptionInvoiceListRelationFilter
   }
 
   export type BusinessOrderByWithRelationInput = {
@@ -11279,6 +12818,7 @@ export namespace Prisma {
     users?: UserOrderByRelationAggregateInput
     products?: ProductOrderByRelationAggregateInput
     orders?: OrderOrderByRelationAggregateInput
+    subscriptionInvoices?: SubscriptionInvoiceOrderByRelationAggregateInput
   }
 
   export type BusinessWhereUniqueInput = Prisma.AtLeast<{
@@ -11301,6 +12841,7 @@ export namespace Prisma {
     users?: UserListRelationFilter
     products?: ProductListRelationFilter
     orders?: OrderListRelationFilter
+    subscriptionInvoices?: SubscriptionInvoiceListRelationFilter
   }, "id">
 
   export type BusinessOrderByWithAggregationInput = {
@@ -11760,6 +13301,153 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"PushSubscription"> | Date | string
   }
 
+  export type SubscriptionInvoiceWhereInput = {
+    AND?: SubscriptionInvoiceWhereInput | SubscriptionInvoiceWhereInput[]
+    OR?: SubscriptionInvoiceWhereInput[]
+    NOT?: SubscriptionInvoiceWhereInput | SubscriptionInvoiceWhereInput[]
+    id?: IntFilter<"SubscriptionInvoice"> | number
+    invoiceNo?: StringFilter<"SubscriptionInvoice"> | string
+    businessId?: IntFilter<"SubscriptionInvoice"> | number
+    clientName?: StringFilter<"SubscriptionInvoice"> | string
+    clientAddress?: StringNullableFilter<"SubscriptionInvoice"> | string | null
+    clientPhone?: StringNullableFilter<"SubscriptionInvoice"> | string | null
+    clientGstin?: StringNullableFilter<"SubscriptionInvoice"> | string | null
+    periodStart?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    periodEnd?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    invoiceDate?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    paymentMode?: StringFilter<"SubscriptionInvoice"> | string
+    paymentStatus?: StringFilter<"SubscriptionInvoice"> | string
+    paymentRef?: StringNullableFilter<"SubscriptionInvoice"> | string | null
+    placeOfSupply?: StringFilter<"SubscriptionInvoice"> | string
+    isIntraState?: BoolFilter<"SubscriptionInvoice"> | boolean
+    taxableAmount?: FloatFilter<"SubscriptionInvoice"> | number
+    cgstAmount?: FloatFilter<"SubscriptionInvoice"> | number
+    sgstAmount?: FloatFilter<"SubscriptionInvoice"> | number
+    igstAmount?: FloatFilter<"SubscriptionInvoice"> | number
+    grandTotal?: FloatFilter<"SubscriptionInvoice"> | number
+    items?: JsonFilter<"SubscriptionInvoice">
+    createdAt?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    updatedAt?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    business?: XOR<BusinessScalarRelationFilter, BusinessWhereInput>
+  }
+
+  export type SubscriptionInvoiceOrderByWithRelationInput = {
+    id?: SortOrder
+    invoiceNo?: SortOrder
+    businessId?: SortOrder
+    clientName?: SortOrder
+    clientAddress?: SortOrderInput | SortOrder
+    clientPhone?: SortOrderInput | SortOrder
+    clientGstin?: SortOrderInput | SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    invoiceDate?: SortOrder
+    paymentMode?: SortOrder
+    paymentStatus?: SortOrder
+    paymentRef?: SortOrderInput | SortOrder
+    placeOfSupply?: SortOrder
+    isIntraState?: SortOrder
+    taxableAmount?: SortOrder
+    cgstAmount?: SortOrder
+    sgstAmount?: SortOrder
+    igstAmount?: SortOrder
+    grandTotal?: SortOrder
+    items?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    business?: BusinessOrderByWithRelationInput
+  }
+
+  export type SubscriptionInvoiceWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    invoiceNo?: string
+    AND?: SubscriptionInvoiceWhereInput | SubscriptionInvoiceWhereInput[]
+    OR?: SubscriptionInvoiceWhereInput[]
+    NOT?: SubscriptionInvoiceWhereInput | SubscriptionInvoiceWhereInput[]
+    businessId?: IntFilter<"SubscriptionInvoice"> | number
+    clientName?: StringFilter<"SubscriptionInvoice"> | string
+    clientAddress?: StringNullableFilter<"SubscriptionInvoice"> | string | null
+    clientPhone?: StringNullableFilter<"SubscriptionInvoice"> | string | null
+    clientGstin?: StringNullableFilter<"SubscriptionInvoice"> | string | null
+    periodStart?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    periodEnd?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    invoiceDate?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    paymentMode?: StringFilter<"SubscriptionInvoice"> | string
+    paymentStatus?: StringFilter<"SubscriptionInvoice"> | string
+    paymentRef?: StringNullableFilter<"SubscriptionInvoice"> | string | null
+    placeOfSupply?: StringFilter<"SubscriptionInvoice"> | string
+    isIntraState?: BoolFilter<"SubscriptionInvoice"> | boolean
+    taxableAmount?: FloatFilter<"SubscriptionInvoice"> | number
+    cgstAmount?: FloatFilter<"SubscriptionInvoice"> | number
+    sgstAmount?: FloatFilter<"SubscriptionInvoice"> | number
+    igstAmount?: FloatFilter<"SubscriptionInvoice"> | number
+    grandTotal?: FloatFilter<"SubscriptionInvoice"> | number
+    items?: JsonFilter<"SubscriptionInvoice">
+    createdAt?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    updatedAt?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    business?: XOR<BusinessScalarRelationFilter, BusinessWhereInput>
+  }, "id" | "invoiceNo">
+
+  export type SubscriptionInvoiceOrderByWithAggregationInput = {
+    id?: SortOrder
+    invoiceNo?: SortOrder
+    businessId?: SortOrder
+    clientName?: SortOrder
+    clientAddress?: SortOrderInput | SortOrder
+    clientPhone?: SortOrderInput | SortOrder
+    clientGstin?: SortOrderInput | SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    invoiceDate?: SortOrder
+    paymentMode?: SortOrder
+    paymentStatus?: SortOrder
+    paymentRef?: SortOrderInput | SortOrder
+    placeOfSupply?: SortOrder
+    isIntraState?: SortOrder
+    taxableAmount?: SortOrder
+    cgstAmount?: SortOrder
+    sgstAmount?: SortOrder
+    igstAmount?: SortOrder
+    grandTotal?: SortOrder
+    items?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SubscriptionInvoiceCountOrderByAggregateInput
+    _avg?: SubscriptionInvoiceAvgOrderByAggregateInput
+    _max?: SubscriptionInvoiceMaxOrderByAggregateInput
+    _min?: SubscriptionInvoiceMinOrderByAggregateInput
+    _sum?: SubscriptionInvoiceSumOrderByAggregateInput
+  }
+
+  export type SubscriptionInvoiceScalarWhereWithAggregatesInput = {
+    AND?: SubscriptionInvoiceScalarWhereWithAggregatesInput | SubscriptionInvoiceScalarWhereWithAggregatesInput[]
+    OR?: SubscriptionInvoiceScalarWhereWithAggregatesInput[]
+    NOT?: SubscriptionInvoiceScalarWhereWithAggregatesInput | SubscriptionInvoiceScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"SubscriptionInvoice"> | number
+    invoiceNo?: StringWithAggregatesFilter<"SubscriptionInvoice"> | string
+    businessId?: IntWithAggregatesFilter<"SubscriptionInvoice"> | number
+    clientName?: StringWithAggregatesFilter<"SubscriptionInvoice"> | string
+    clientAddress?: StringNullableWithAggregatesFilter<"SubscriptionInvoice"> | string | null
+    clientPhone?: StringNullableWithAggregatesFilter<"SubscriptionInvoice"> | string | null
+    clientGstin?: StringNullableWithAggregatesFilter<"SubscriptionInvoice"> | string | null
+    periodStart?: DateTimeWithAggregatesFilter<"SubscriptionInvoice"> | Date | string
+    periodEnd?: DateTimeWithAggregatesFilter<"SubscriptionInvoice"> | Date | string
+    invoiceDate?: DateTimeWithAggregatesFilter<"SubscriptionInvoice"> | Date | string
+    paymentMode?: StringWithAggregatesFilter<"SubscriptionInvoice"> | string
+    paymentStatus?: StringWithAggregatesFilter<"SubscriptionInvoice"> | string
+    paymentRef?: StringNullableWithAggregatesFilter<"SubscriptionInvoice"> | string | null
+    placeOfSupply?: StringWithAggregatesFilter<"SubscriptionInvoice"> | string
+    isIntraState?: BoolWithAggregatesFilter<"SubscriptionInvoice"> | boolean
+    taxableAmount?: FloatWithAggregatesFilter<"SubscriptionInvoice"> | number
+    cgstAmount?: FloatWithAggregatesFilter<"SubscriptionInvoice"> | number
+    sgstAmount?: FloatWithAggregatesFilter<"SubscriptionInvoice"> | number
+    igstAmount?: FloatWithAggregatesFilter<"SubscriptionInvoice"> | number
+    grandTotal?: FloatWithAggregatesFilter<"SubscriptionInvoice"> | number
+    items?: JsonWithAggregatesFilter<"SubscriptionInvoice">
+    createdAt?: DateTimeWithAggregatesFilter<"SubscriptionInvoice"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SubscriptionInvoice"> | Date | string
+  }
+
   export type UserCreateInput = {
     username: string
     password: string
@@ -11847,6 +13535,7 @@ export namespace Prisma {
     users?: UserCreateNestedManyWithoutBusinessInput
     products?: ProductCreateNestedManyWithoutBusinessInput
     orders?: OrderCreateNestedManyWithoutBusinessInput
+    subscriptionInvoices?: SubscriptionInvoiceCreateNestedManyWithoutBusinessInput
   }
 
   export type BusinessUncheckedCreateInput = {
@@ -11866,6 +13555,7 @@ export namespace Prisma {
     users?: UserUncheckedCreateNestedManyWithoutBusinessInput
     products?: ProductUncheckedCreateNestedManyWithoutBusinessInput
     orders?: OrderUncheckedCreateNestedManyWithoutBusinessInput
+    subscriptionInvoices?: SubscriptionInvoiceUncheckedCreateNestedManyWithoutBusinessInput
   }
 
   export type BusinessUpdateInput = {
@@ -11884,6 +13574,7 @@ export namespace Prisma {
     users?: UserUpdateManyWithoutBusinessNestedInput
     products?: ProductUpdateManyWithoutBusinessNestedInput
     orders?: OrderUpdateManyWithoutBusinessNestedInput
+    subscriptionInvoices?: SubscriptionInvoiceUpdateManyWithoutBusinessNestedInput
   }
 
   export type BusinessUncheckedUpdateInput = {
@@ -11903,6 +13594,7 @@ export namespace Prisma {
     users?: UserUncheckedUpdateManyWithoutBusinessNestedInput
     products?: ProductUncheckedUpdateManyWithoutBusinessNestedInput
     orders?: OrderUncheckedUpdateManyWithoutBusinessNestedInput
+    subscriptionInvoices?: SubscriptionInvoiceUncheckedUpdateManyWithoutBusinessNestedInput
   }
 
   export type BusinessCreateManyInput = {
@@ -12372,6 +14064,184 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SubscriptionInvoiceCreateInput = {
+    invoiceNo: string
+    clientName: string
+    clientAddress?: string | null
+    clientPhone?: string | null
+    clientGstin?: string | null
+    periodStart: Date | string
+    periodEnd: Date | string
+    invoiceDate?: Date | string
+    paymentMode?: string
+    paymentStatus?: string
+    paymentRef?: string | null
+    placeOfSupply: string
+    isIntraState?: boolean
+    taxableAmount: number
+    cgstAmount?: number
+    sgstAmount?: number
+    igstAmount?: number
+    grandTotal: number
+    items: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    business: BusinessCreateNestedOneWithoutSubscriptionInvoicesInput
+  }
+
+  export type SubscriptionInvoiceUncheckedCreateInput = {
+    id?: number
+    invoiceNo: string
+    businessId: number
+    clientName: string
+    clientAddress?: string | null
+    clientPhone?: string | null
+    clientGstin?: string | null
+    periodStart: Date | string
+    periodEnd: Date | string
+    invoiceDate?: Date | string
+    paymentMode?: string
+    paymentStatus?: string
+    paymentRef?: string | null
+    placeOfSupply: string
+    isIntraState?: boolean
+    taxableAmount: number
+    cgstAmount?: number
+    sgstAmount?: number
+    igstAmount?: number
+    grandTotal: number
+    items: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SubscriptionInvoiceUpdateInput = {
+    invoiceNo?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    clientAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    clientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    clientGstin?: NullableStringFieldUpdateOperationsInput | string | null
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    paymentMode?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: StringFieldUpdateOperationsInput | string
+    paymentRef?: NullableStringFieldUpdateOperationsInput | string | null
+    placeOfSupply?: StringFieldUpdateOperationsInput | string
+    isIntraState?: BoolFieldUpdateOperationsInput | boolean
+    taxableAmount?: FloatFieldUpdateOperationsInput | number
+    cgstAmount?: FloatFieldUpdateOperationsInput | number
+    sgstAmount?: FloatFieldUpdateOperationsInput | number
+    igstAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    items?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    business?: BusinessUpdateOneRequiredWithoutSubscriptionInvoicesNestedInput
+  }
+
+  export type SubscriptionInvoiceUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    invoiceNo?: StringFieldUpdateOperationsInput | string
+    businessId?: IntFieldUpdateOperationsInput | number
+    clientName?: StringFieldUpdateOperationsInput | string
+    clientAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    clientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    clientGstin?: NullableStringFieldUpdateOperationsInput | string | null
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    paymentMode?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: StringFieldUpdateOperationsInput | string
+    paymentRef?: NullableStringFieldUpdateOperationsInput | string | null
+    placeOfSupply?: StringFieldUpdateOperationsInput | string
+    isIntraState?: BoolFieldUpdateOperationsInput | boolean
+    taxableAmount?: FloatFieldUpdateOperationsInput | number
+    cgstAmount?: FloatFieldUpdateOperationsInput | number
+    sgstAmount?: FloatFieldUpdateOperationsInput | number
+    igstAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    items?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SubscriptionInvoiceCreateManyInput = {
+    id?: number
+    invoiceNo: string
+    businessId: number
+    clientName: string
+    clientAddress?: string | null
+    clientPhone?: string | null
+    clientGstin?: string | null
+    periodStart: Date | string
+    periodEnd: Date | string
+    invoiceDate?: Date | string
+    paymentMode?: string
+    paymentStatus?: string
+    paymentRef?: string | null
+    placeOfSupply: string
+    isIntraState?: boolean
+    taxableAmount: number
+    cgstAmount?: number
+    sgstAmount?: number
+    igstAmount?: number
+    grandTotal: number
+    items: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SubscriptionInvoiceUpdateManyMutationInput = {
+    invoiceNo?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    clientAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    clientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    clientGstin?: NullableStringFieldUpdateOperationsInput | string | null
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    paymentMode?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: StringFieldUpdateOperationsInput | string
+    paymentRef?: NullableStringFieldUpdateOperationsInput | string | null
+    placeOfSupply?: StringFieldUpdateOperationsInput | string
+    isIntraState?: BoolFieldUpdateOperationsInput | boolean
+    taxableAmount?: FloatFieldUpdateOperationsInput | number
+    cgstAmount?: FloatFieldUpdateOperationsInput | number
+    sgstAmount?: FloatFieldUpdateOperationsInput | number
+    igstAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    items?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SubscriptionInvoiceUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    invoiceNo?: StringFieldUpdateOperationsInput | string
+    businessId?: IntFieldUpdateOperationsInput | number
+    clientName?: StringFieldUpdateOperationsInput | string
+    clientAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    clientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    clientGstin?: NullableStringFieldUpdateOperationsInput | string | null
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    paymentMode?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: StringFieldUpdateOperationsInput | string
+    paymentRef?: NullableStringFieldUpdateOperationsInput | string | null
+    placeOfSupply?: StringFieldUpdateOperationsInput | string
+    isIntraState?: BoolFieldUpdateOperationsInput | boolean
+    taxableAmount?: FloatFieldUpdateOperationsInput | number
+    cgstAmount?: FloatFieldUpdateOperationsInput | number
+    sgstAmount?: FloatFieldUpdateOperationsInput | number
+    igstAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    items?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type IntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -12556,6 +14426,12 @@ export namespace Prisma {
     none?: ProductWhereInput
   }
 
+  export type SubscriptionInvoiceListRelationFilter = {
+    every?: SubscriptionInvoiceWhereInput
+    some?: SubscriptionInvoiceWhereInput
+    none?: SubscriptionInvoiceWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -12566,6 +14442,10 @@ export namespace Prisma {
   }
 
   export type ProductOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SubscriptionInvoiceOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -13007,6 +14887,151 @@ export namespace Prisma {
     userId?: SortOrder
     businessId?: SortOrder
   }
+  export type JsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type SubscriptionInvoiceCountOrderByAggregateInput = {
+    id?: SortOrder
+    invoiceNo?: SortOrder
+    businessId?: SortOrder
+    clientName?: SortOrder
+    clientAddress?: SortOrder
+    clientPhone?: SortOrder
+    clientGstin?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    invoiceDate?: SortOrder
+    paymentMode?: SortOrder
+    paymentStatus?: SortOrder
+    paymentRef?: SortOrder
+    placeOfSupply?: SortOrder
+    isIntraState?: SortOrder
+    taxableAmount?: SortOrder
+    cgstAmount?: SortOrder
+    sgstAmount?: SortOrder
+    igstAmount?: SortOrder
+    grandTotal?: SortOrder
+    items?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SubscriptionInvoiceAvgOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    taxableAmount?: SortOrder
+    cgstAmount?: SortOrder
+    sgstAmount?: SortOrder
+    igstAmount?: SortOrder
+    grandTotal?: SortOrder
+  }
+
+  export type SubscriptionInvoiceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    invoiceNo?: SortOrder
+    businessId?: SortOrder
+    clientName?: SortOrder
+    clientAddress?: SortOrder
+    clientPhone?: SortOrder
+    clientGstin?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    invoiceDate?: SortOrder
+    paymentMode?: SortOrder
+    paymentStatus?: SortOrder
+    paymentRef?: SortOrder
+    placeOfSupply?: SortOrder
+    isIntraState?: SortOrder
+    taxableAmount?: SortOrder
+    cgstAmount?: SortOrder
+    sgstAmount?: SortOrder
+    igstAmount?: SortOrder
+    grandTotal?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SubscriptionInvoiceMinOrderByAggregateInput = {
+    id?: SortOrder
+    invoiceNo?: SortOrder
+    businessId?: SortOrder
+    clientName?: SortOrder
+    clientAddress?: SortOrder
+    clientPhone?: SortOrder
+    clientGstin?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    invoiceDate?: SortOrder
+    paymentMode?: SortOrder
+    paymentStatus?: SortOrder
+    paymentRef?: SortOrder
+    placeOfSupply?: SortOrder
+    isIntraState?: SortOrder
+    taxableAmount?: SortOrder
+    cgstAmount?: SortOrder
+    sgstAmount?: SortOrder
+    igstAmount?: SortOrder
+    grandTotal?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SubscriptionInvoiceSumOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    taxableAmount?: SortOrder
+    cgstAmount?: SortOrder
+    sgstAmount?: SortOrder
+    igstAmount?: SortOrder
+    grandTotal?: SortOrder
+  }
+  export type JsonWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedJsonFilter<$PrismaModel>
+    _max?: NestedJsonFilter<$PrismaModel>
+  }
 
   export type BusinessCreateNestedOneWithoutUsersInput = {
     create?: XOR<BusinessCreateWithoutUsersInput, BusinessUncheckedCreateWithoutUsersInput>
@@ -13185,6 +15210,13 @@ export namespace Prisma {
     connect?: OrderWhereUniqueInput | OrderWhereUniqueInput[]
   }
 
+  export type SubscriptionInvoiceCreateNestedManyWithoutBusinessInput = {
+    create?: XOR<SubscriptionInvoiceCreateWithoutBusinessInput, SubscriptionInvoiceUncheckedCreateWithoutBusinessInput> | SubscriptionInvoiceCreateWithoutBusinessInput[] | SubscriptionInvoiceUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: SubscriptionInvoiceCreateOrConnectWithoutBusinessInput | SubscriptionInvoiceCreateOrConnectWithoutBusinessInput[]
+    createMany?: SubscriptionInvoiceCreateManyBusinessInputEnvelope
+    connect?: SubscriptionInvoiceWhereUniqueInput | SubscriptionInvoiceWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedManyWithoutBusinessInput = {
     create?: XOR<UserCreateWithoutBusinessInput, UserUncheckedCreateWithoutBusinessInput> | UserCreateWithoutBusinessInput[] | UserUncheckedCreateWithoutBusinessInput[]
     connectOrCreate?: UserCreateOrConnectWithoutBusinessInput | UserCreateOrConnectWithoutBusinessInput[]
@@ -13204,6 +15236,13 @@ export namespace Prisma {
     connectOrCreate?: OrderCreateOrConnectWithoutBusinessInput | OrderCreateOrConnectWithoutBusinessInput[]
     createMany?: OrderCreateManyBusinessInputEnvelope
     connect?: OrderWhereUniqueInput | OrderWhereUniqueInput[]
+  }
+
+  export type SubscriptionInvoiceUncheckedCreateNestedManyWithoutBusinessInput = {
+    create?: XOR<SubscriptionInvoiceCreateWithoutBusinessInput, SubscriptionInvoiceUncheckedCreateWithoutBusinessInput> | SubscriptionInvoiceCreateWithoutBusinessInput[] | SubscriptionInvoiceUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: SubscriptionInvoiceCreateOrConnectWithoutBusinessInput | SubscriptionInvoiceCreateOrConnectWithoutBusinessInput[]
+    createMany?: SubscriptionInvoiceCreateManyBusinessInputEnvelope
+    connect?: SubscriptionInvoiceWhereUniqueInput | SubscriptionInvoiceWhereUniqueInput[]
   }
 
   export type NullableStringFieldUpdateOperationsInput = {
@@ -13252,6 +15291,20 @@ export namespace Prisma {
     deleteMany?: OrderScalarWhereInput | OrderScalarWhereInput[]
   }
 
+  export type SubscriptionInvoiceUpdateManyWithoutBusinessNestedInput = {
+    create?: XOR<SubscriptionInvoiceCreateWithoutBusinessInput, SubscriptionInvoiceUncheckedCreateWithoutBusinessInput> | SubscriptionInvoiceCreateWithoutBusinessInput[] | SubscriptionInvoiceUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: SubscriptionInvoiceCreateOrConnectWithoutBusinessInput | SubscriptionInvoiceCreateOrConnectWithoutBusinessInput[]
+    upsert?: SubscriptionInvoiceUpsertWithWhereUniqueWithoutBusinessInput | SubscriptionInvoiceUpsertWithWhereUniqueWithoutBusinessInput[]
+    createMany?: SubscriptionInvoiceCreateManyBusinessInputEnvelope
+    set?: SubscriptionInvoiceWhereUniqueInput | SubscriptionInvoiceWhereUniqueInput[]
+    disconnect?: SubscriptionInvoiceWhereUniqueInput | SubscriptionInvoiceWhereUniqueInput[]
+    delete?: SubscriptionInvoiceWhereUniqueInput | SubscriptionInvoiceWhereUniqueInput[]
+    connect?: SubscriptionInvoiceWhereUniqueInput | SubscriptionInvoiceWhereUniqueInput[]
+    update?: SubscriptionInvoiceUpdateWithWhereUniqueWithoutBusinessInput | SubscriptionInvoiceUpdateWithWhereUniqueWithoutBusinessInput[]
+    updateMany?: SubscriptionInvoiceUpdateManyWithWhereWithoutBusinessInput | SubscriptionInvoiceUpdateManyWithWhereWithoutBusinessInput[]
+    deleteMany?: SubscriptionInvoiceScalarWhereInput | SubscriptionInvoiceScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateManyWithoutBusinessNestedInput = {
     create?: XOR<UserCreateWithoutBusinessInput, UserUncheckedCreateWithoutBusinessInput> | UserCreateWithoutBusinessInput[] | UserUncheckedCreateWithoutBusinessInput[]
     connectOrCreate?: UserCreateOrConnectWithoutBusinessInput | UserCreateOrConnectWithoutBusinessInput[]
@@ -13292,6 +15345,20 @@ export namespace Prisma {
     update?: OrderUpdateWithWhereUniqueWithoutBusinessInput | OrderUpdateWithWhereUniqueWithoutBusinessInput[]
     updateMany?: OrderUpdateManyWithWhereWithoutBusinessInput | OrderUpdateManyWithWhereWithoutBusinessInput[]
     deleteMany?: OrderScalarWhereInput | OrderScalarWhereInput[]
+  }
+
+  export type SubscriptionInvoiceUncheckedUpdateManyWithoutBusinessNestedInput = {
+    create?: XOR<SubscriptionInvoiceCreateWithoutBusinessInput, SubscriptionInvoiceUncheckedCreateWithoutBusinessInput> | SubscriptionInvoiceCreateWithoutBusinessInput[] | SubscriptionInvoiceUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: SubscriptionInvoiceCreateOrConnectWithoutBusinessInput | SubscriptionInvoiceCreateOrConnectWithoutBusinessInput[]
+    upsert?: SubscriptionInvoiceUpsertWithWhereUniqueWithoutBusinessInput | SubscriptionInvoiceUpsertWithWhereUniqueWithoutBusinessInput[]
+    createMany?: SubscriptionInvoiceCreateManyBusinessInputEnvelope
+    set?: SubscriptionInvoiceWhereUniqueInput | SubscriptionInvoiceWhereUniqueInput[]
+    disconnect?: SubscriptionInvoiceWhereUniqueInput | SubscriptionInvoiceWhereUniqueInput[]
+    delete?: SubscriptionInvoiceWhereUniqueInput | SubscriptionInvoiceWhereUniqueInput[]
+    connect?: SubscriptionInvoiceWhereUniqueInput | SubscriptionInvoiceWhereUniqueInput[]
+    update?: SubscriptionInvoiceUpdateWithWhereUniqueWithoutBusinessInput | SubscriptionInvoiceUpdateWithWhereUniqueWithoutBusinessInput[]
+    updateMany?: SubscriptionInvoiceUpdateManyWithWhereWithoutBusinessInput | SubscriptionInvoiceUpdateManyWithWhereWithoutBusinessInput[]
+    deleteMany?: SubscriptionInvoiceScalarWhereInput | SubscriptionInvoiceScalarWhereInput[]
   }
 
   export type BusinessCreateNestedOneWithoutProductsInput = {
@@ -13438,6 +15505,20 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutPushSubscriptionsInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPushSubscriptionsInput, UserUpdateWithoutPushSubscriptionsInput>, UserUncheckedUpdateWithoutPushSubscriptionsInput>
+  }
+
+  export type BusinessCreateNestedOneWithoutSubscriptionInvoicesInput = {
+    create?: XOR<BusinessCreateWithoutSubscriptionInvoicesInput, BusinessUncheckedCreateWithoutSubscriptionInvoicesInput>
+    connectOrCreate?: BusinessCreateOrConnectWithoutSubscriptionInvoicesInput
+    connect?: BusinessWhereUniqueInput
+  }
+
+  export type BusinessUpdateOneRequiredWithoutSubscriptionInvoicesNestedInput = {
+    create?: XOR<BusinessCreateWithoutSubscriptionInvoicesInput, BusinessUncheckedCreateWithoutSubscriptionInvoicesInput>
+    connectOrCreate?: BusinessCreateOrConnectWithoutSubscriptionInvoicesInput
+    upsert?: BusinessUpsertWithoutSubscriptionInvoicesInput
+    connect?: BusinessWhereUniqueInput
+    update?: XOR<XOR<BusinessUpdateToOneWithWhereWithoutSubscriptionInvoicesInput, BusinessUpdateWithoutSubscriptionInvoicesInput>, BusinessUncheckedUpdateWithoutSubscriptionInvoicesInput>
   }
 
   export type NestedIntFilter<$PrismaModel = never> = {
@@ -13631,6 +15712,29 @@ export namespace Prisma {
     _min?: NestedBigIntFilter<$PrismaModel>
     _max?: NestedBigIntFilter<$PrismaModel>
   }
+  export type NestedJsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type BusinessCreateWithoutUsersInput = {
     name: string
@@ -13647,6 +15751,7 @@ export namespace Prisma {
     terms?: string
     products?: ProductCreateNestedManyWithoutBusinessInput
     orders?: OrderCreateNestedManyWithoutBusinessInput
+    subscriptionInvoices?: SubscriptionInvoiceCreateNestedManyWithoutBusinessInput
   }
 
   export type BusinessUncheckedCreateWithoutUsersInput = {
@@ -13665,6 +15770,7 @@ export namespace Prisma {
     terms?: string
     products?: ProductUncheckedCreateNestedManyWithoutBusinessInput
     orders?: OrderUncheckedCreateNestedManyWithoutBusinessInput
+    subscriptionInvoices?: SubscriptionInvoiceUncheckedCreateNestedManyWithoutBusinessInput
   }
 
   export type BusinessCreateOrConnectWithoutUsersInput = {
@@ -13792,6 +15898,7 @@ export namespace Prisma {
     terms?: StringFieldUpdateOperationsInput | string
     products?: ProductUpdateManyWithoutBusinessNestedInput
     orders?: OrderUpdateManyWithoutBusinessNestedInput
+    subscriptionInvoices?: SubscriptionInvoiceUpdateManyWithoutBusinessNestedInput
   }
 
   export type BusinessUncheckedUpdateWithoutUsersInput = {
@@ -13810,6 +15917,7 @@ export namespace Prisma {
     terms?: StringFieldUpdateOperationsInput | string
     products?: ProductUncheckedUpdateManyWithoutBusinessNestedInput
     orders?: OrderUncheckedUpdateManyWithoutBusinessNestedInput
+    subscriptionInvoices?: SubscriptionInvoiceUncheckedUpdateManyWithoutBusinessNestedInput
   }
 
   export type OrderUpsertWithWhereUniqueWithoutUserInput = {
@@ -14007,6 +16115,65 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type SubscriptionInvoiceCreateWithoutBusinessInput = {
+    invoiceNo: string
+    clientName: string
+    clientAddress?: string | null
+    clientPhone?: string | null
+    clientGstin?: string | null
+    periodStart: Date | string
+    periodEnd: Date | string
+    invoiceDate?: Date | string
+    paymentMode?: string
+    paymentStatus?: string
+    paymentRef?: string | null
+    placeOfSupply: string
+    isIntraState?: boolean
+    taxableAmount: number
+    cgstAmount?: number
+    sgstAmount?: number
+    igstAmount?: number
+    grandTotal: number
+    items: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SubscriptionInvoiceUncheckedCreateWithoutBusinessInput = {
+    id?: number
+    invoiceNo: string
+    clientName: string
+    clientAddress?: string | null
+    clientPhone?: string | null
+    clientGstin?: string | null
+    periodStart: Date | string
+    periodEnd: Date | string
+    invoiceDate?: Date | string
+    paymentMode?: string
+    paymentStatus?: string
+    paymentRef?: string | null
+    placeOfSupply: string
+    isIntraState?: boolean
+    taxableAmount: number
+    cgstAmount?: number
+    sgstAmount?: number
+    igstAmount?: number
+    grandTotal: number
+    items: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SubscriptionInvoiceCreateOrConnectWithoutBusinessInput = {
+    where: SubscriptionInvoiceWhereUniqueInput
+    create: XOR<SubscriptionInvoiceCreateWithoutBusinessInput, SubscriptionInvoiceUncheckedCreateWithoutBusinessInput>
+  }
+
+  export type SubscriptionInvoiceCreateManyBusinessInputEnvelope = {
+    data: SubscriptionInvoiceCreateManyBusinessInput | SubscriptionInvoiceCreateManyBusinessInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithWhereUniqueWithoutBusinessInput = {
     where: UserWhereUniqueInput
     update: XOR<UserUpdateWithoutBusinessInput, UserUncheckedUpdateWithoutBusinessInput>
@@ -14081,6 +16248,51 @@ export namespace Prisma {
     data: XOR<OrderUpdateManyMutationInput, OrderUncheckedUpdateManyWithoutBusinessInput>
   }
 
+  export type SubscriptionInvoiceUpsertWithWhereUniqueWithoutBusinessInput = {
+    where: SubscriptionInvoiceWhereUniqueInput
+    update: XOR<SubscriptionInvoiceUpdateWithoutBusinessInput, SubscriptionInvoiceUncheckedUpdateWithoutBusinessInput>
+    create: XOR<SubscriptionInvoiceCreateWithoutBusinessInput, SubscriptionInvoiceUncheckedCreateWithoutBusinessInput>
+  }
+
+  export type SubscriptionInvoiceUpdateWithWhereUniqueWithoutBusinessInput = {
+    where: SubscriptionInvoiceWhereUniqueInput
+    data: XOR<SubscriptionInvoiceUpdateWithoutBusinessInput, SubscriptionInvoiceUncheckedUpdateWithoutBusinessInput>
+  }
+
+  export type SubscriptionInvoiceUpdateManyWithWhereWithoutBusinessInput = {
+    where: SubscriptionInvoiceScalarWhereInput
+    data: XOR<SubscriptionInvoiceUpdateManyMutationInput, SubscriptionInvoiceUncheckedUpdateManyWithoutBusinessInput>
+  }
+
+  export type SubscriptionInvoiceScalarWhereInput = {
+    AND?: SubscriptionInvoiceScalarWhereInput | SubscriptionInvoiceScalarWhereInput[]
+    OR?: SubscriptionInvoiceScalarWhereInput[]
+    NOT?: SubscriptionInvoiceScalarWhereInput | SubscriptionInvoiceScalarWhereInput[]
+    id?: IntFilter<"SubscriptionInvoice"> | number
+    invoiceNo?: StringFilter<"SubscriptionInvoice"> | string
+    businessId?: IntFilter<"SubscriptionInvoice"> | number
+    clientName?: StringFilter<"SubscriptionInvoice"> | string
+    clientAddress?: StringNullableFilter<"SubscriptionInvoice"> | string | null
+    clientPhone?: StringNullableFilter<"SubscriptionInvoice"> | string | null
+    clientGstin?: StringNullableFilter<"SubscriptionInvoice"> | string | null
+    periodStart?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    periodEnd?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    invoiceDate?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    paymentMode?: StringFilter<"SubscriptionInvoice"> | string
+    paymentStatus?: StringFilter<"SubscriptionInvoice"> | string
+    paymentRef?: StringNullableFilter<"SubscriptionInvoice"> | string | null
+    placeOfSupply?: StringFilter<"SubscriptionInvoice"> | string
+    isIntraState?: BoolFilter<"SubscriptionInvoice"> | boolean
+    taxableAmount?: FloatFilter<"SubscriptionInvoice"> | number
+    cgstAmount?: FloatFilter<"SubscriptionInvoice"> | number
+    sgstAmount?: FloatFilter<"SubscriptionInvoice"> | number
+    igstAmount?: FloatFilter<"SubscriptionInvoice"> | number
+    grandTotal?: FloatFilter<"SubscriptionInvoice"> | number
+    items?: JsonFilter<"SubscriptionInvoice">
+    createdAt?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+    updatedAt?: DateTimeFilter<"SubscriptionInvoice"> | Date | string
+  }
+
   export type BusinessCreateWithoutProductsInput = {
     name: string
     phone?: string | null
@@ -14096,6 +16308,7 @@ export namespace Prisma {
     terms?: string
     users?: UserCreateNestedManyWithoutBusinessInput
     orders?: OrderCreateNestedManyWithoutBusinessInput
+    subscriptionInvoices?: SubscriptionInvoiceCreateNestedManyWithoutBusinessInput
   }
 
   export type BusinessUncheckedCreateWithoutProductsInput = {
@@ -14114,6 +16327,7 @@ export namespace Prisma {
     terms?: string
     users?: UserUncheckedCreateNestedManyWithoutBusinessInput
     orders?: OrderUncheckedCreateNestedManyWithoutBusinessInput
+    subscriptionInvoices?: SubscriptionInvoiceUncheckedCreateNestedManyWithoutBusinessInput
   }
 
   export type BusinessCreateOrConnectWithoutProductsInput = {
@@ -14147,6 +16361,7 @@ export namespace Prisma {
     terms?: StringFieldUpdateOperationsInput | string
     users?: UserUpdateManyWithoutBusinessNestedInput
     orders?: OrderUpdateManyWithoutBusinessNestedInput
+    subscriptionInvoices?: SubscriptionInvoiceUpdateManyWithoutBusinessNestedInput
   }
 
   export type BusinessUncheckedUpdateWithoutProductsInput = {
@@ -14165,6 +16380,7 @@ export namespace Prisma {
     terms?: StringFieldUpdateOperationsInput | string
     users?: UserUncheckedUpdateManyWithoutBusinessNestedInput
     orders?: OrderUncheckedUpdateManyWithoutBusinessNestedInput
+    subscriptionInvoices?: SubscriptionInvoiceUncheckedUpdateManyWithoutBusinessNestedInput
   }
 
   export type UserCreateWithoutOrdersInput = {
@@ -14208,6 +16424,7 @@ export namespace Prisma {
     terms?: string
     users?: UserCreateNestedManyWithoutBusinessInput
     products?: ProductCreateNestedManyWithoutBusinessInput
+    subscriptionInvoices?: SubscriptionInvoiceCreateNestedManyWithoutBusinessInput
   }
 
   export type BusinessUncheckedCreateWithoutOrdersInput = {
@@ -14226,6 +16443,7 @@ export namespace Prisma {
     terms?: string
     users?: UserUncheckedCreateNestedManyWithoutBusinessInput
     products?: ProductUncheckedCreateNestedManyWithoutBusinessInput
+    subscriptionInvoices?: SubscriptionInvoiceUncheckedCreateNestedManyWithoutBusinessInput
   }
 
   export type BusinessCreateOrConnectWithoutOrdersInput = {
@@ -14318,6 +16536,7 @@ export namespace Prisma {
     terms?: StringFieldUpdateOperationsInput | string
     users?: UserUpdateManyWithoutBusinessNestedInput
     products?: ProductUpdateManyWithoutBusinessNestedInput
+    subscriptionInvoices?: SubscriptionInvoiceUpdateManyWithoutBusinessNestedInput
   }
 
   export type BusinessUncheckedUpdateWithoutOrdersInput = {
@@ -14336,6 +16555,7 @@ export namespace Prisma {
     terms?: StringFieldUpdateOperationsInput | string
     users?: UserUncheckedUpdateManyWithoutBusinessNestedInput
     products?: ProductUncheckedUpdateManyWithoutBusinessNestedInput
+    subscriptionInvoices?: SubscriptionInvoiceUncheckedUpdateManyWithoutBusinessNestedInput
   }
 
   export type OrderItemUpsertWithWhereUniqueWithoutOrderInput = {
@@ -14565,6 +16785,96 @@ export namespace Prisma {
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
+  export type BusinessCreateWithoutSubscriptionInvoicesInput = {
+    name: string
+    phone?: string | null
+    address?: string | null
+    gstin?: string | null
+    upiId?: string | null
+    bankName?: string | null
+    accountNumber?: string | null
+    ifscCode?: string | null
+    holderName?: string | null
+    logoImage?: string | null
+    signatureImage?: string | null
+    terms?: string
+    users?: UserCreateNestedManyWithoutBusinessInput
+    products?: ProductCreateNestedManyWithoutBusinessInput
+    orders?: OrderCreateNestedManyWithoutBusinessInput
+  }
+
+  export type BusinessUncheckedCreateWithoutSubscriptionInvoicesInput = {
+    id?: number
+    name: string
+    phone?: string | null
+    address?: string | null
+    gstin?: string | null
+    upiId?: string | null
+    bankName?: string | null
+    accountNumber?: string | null
+    ifscCode?: string | null
+    holderName?: string | null
+    logoImage?: string | null
+    signatureImage?: string | null
+    terms?: string
+    users?: UserUncheckedCreateNestedManyWithoutBusinessInput
+    products?: ProductUncheckedCreateNestedManyWithoutBusinessInput
+    orders?: OrderUncheckedCreateNestedManyWithoutBusinessInput
+  }
+
+  export type BusinessCreateOrConnectWithoutSubscriptionInvoicesInput = {
+    where: BusinessWhereUniqueInput
+    create: XOR<BusinessCreateWithoutSubscriptionInvoicesInput, BusinessUncheckedCreateWithoutSubscriptionInvoicesInput>
+  }
+
+  export type BusinessUpsertWithoutSubscriptionInvoicesInput = {
+    update: XOR<BusinessUpdateWithoutSubscriptionInvoicesInput, BusinessUncheckedUpdateWithoutSubscriptionInvoicesInput>
+    create: XOR<BusinessCreateWithoutSubscriptionInvoicesInput, BusinessUncheckedCreateWithoutSubscriptionInvoicesInput>
+    where?: BusinessWhereInput
+  }
+
+  export type BusinessUpdateToOneWithWhereWithoutSubscriptionInvoicesInput = {
+    where?: BusinessWhereInput
+    data: XOR<BusinessUpdateWithoutSubscriptionInvoicesInput, BusinessUncheckedUpdateWithoutSubscriptionInvoicesInput>
+  }
+
+  export type BusinessUpdateWithoutSubscriptionInvoicesInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    upiId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    accountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    ifscCode?: NullableStringFieldUpdateOperationsInput | string | null
+    holderName?: NullableStringFieldUpdateOperationsInput | string | null
+    logoImage?: NullableStringFieldUpdateOperationsInput | string | null
+    signatureImage?: NullableStringFieldUpdateOperationsInput | string | null
+    terms?: StringFieldUpdateOperationsInput | string
+    users?: UserUpdateManyWithoutBusinessNestedInput
+    products?: ProductUpdateManyWithoutBusinessNestedInput
+    orders?: OrderUpdateManyWithoutBusinessNestedInput
+  }
+
+  export type BusinessUncheckedUpdateWithoutSubscriptionInvoicesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    upiId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    accountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    ifscCode?: NullableStringFieldUpdateOperationsInput | string | null
+    holderName?: NullableStringFieldUpdateOperationsInput | string | null
+    logoImage?: NullableStringFieldUpdateOperationsInput | string | null
+    signatureImage?: NullableStringFieldUpdateOperationsInput | string | null
+    terms?: StringFieldUpdateOperationsInput | string
+    users?: UserUncheckedUpdateManyWithoutBusinessNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBusinessNestedInput
+    orders?: OrderUncheckedUpdateManyWithoutBusinessNestedInput
+  }
+
   export type OrderCreateManyUserInput = {
     id?: number
     clientOrderId?: string
@@ -14727,6 +17037,31 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type SubscriptionInvoiceCreateManyBusinessInput = {
+    id?: number
+    invoiceNo: string
+    clientName: string
+    clientAddress?: string | null
+    clientPhone?: string | null
+    clientGstin?: string | null
+    periodStart: Date | string
+    periodEnd: Date | string
+    invoiceDate?: Date | string
+    paymentMode?: string
+    paymentStatus?: string
+    paymentRef?: string | null
+    placeOfSupply: string
+    isIntraState?: boolean
+    taxableAmount: number
+    cgstAmount?: number
+    sgstAmount?: number
+    igstAmount?: number
+    grandTotal: number
+    items: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type UserUpdateWithoutBusinessInput = {
     username?: StringFieldUpdateOperationsInput | string
     password?: StringFieldUpdateOperationsInput | string
@@ -14832,6 +17167,80 @@ export namespace Prisma {
     createdBy?: IntFieldUpdateOperationsInput | number
     offlineCreatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SubscriptionInvoiceUpdateWithoutBusinessInput = {
+    invoiceNo?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    clientAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    clientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    clientGstin?: NullableStringFieldUpdateOperationsInput | string | null
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    paymentMode?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: StringFieldUpdateOperationsInput | string
+    paymentRef?: NullableStringFieldUpdateOperationsInput | string | null
+    placeOfSupply?: StringFieldUpdateOperationsInput | string
+    isIntraState?: BoolFieldUpdateOperationsInput | boolean
+    taxableAmount?: FloatFieldUpdateOperationsInput | number
+    cgstAmount?: FloatFieldUpdateOperationsInput | number
+    sgstAmount?: FloatFieldUpdateOperationsInput | number
+    igstAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    items?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SubscriptionInvoiceUncheckedUpdateWithoutBusinessInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    invoiceNo?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    clientAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    clientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    clientGstin?: NullableStringFieldUpdateOperationsInput | string | null
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    paymentMode?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: StringFieldUpdateOperationsInput | string
+    paymentRef?: NullableStringFieldUpdateOperationsInput | string | null
+    placeOfSupply?: StringFieldUpdateOperationsInput | string
+    isIntraState?: BoolFieldUpdateOperationsInput | boolean
+    taxableAmount?: FloatFieldUpdateOperationsInput | number
+    cgstAmount?: FloatFieldUpdateOperationsInput | number
+    sgstAmount?: FloatFieldUpdateOperationsInput | number
+    igstAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    items?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SubscriptionInvoiceUncheckedUpdateManyWithoutBusinessInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    invoiceNo?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    clientAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    clientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    clientGstin?: NullableStringFieldUpdateOperationsInput | string | null
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoiceDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    paymentMode?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: StringFieldUpdateOperationsInput | string
+    paymentRef?: NullableStringFieldUpdateOperationsInput | string | null
+    placeOfSupply?: StringFieldUpdateOperationsInput | string
+    isIntraState?: BoolFieldUpdateOperationsInput | boolean
+    taxableAmount?: FloatFieldUpdateOperationsInput | number
+    cgstAmount?: FloatFieldUpdateOperationsInput | number
+    sgstAmount?: FloatFieldUpdateOperationsInput | number
+    igstAmount?: FloatFieldUpdateOperationsInput | number
+    grandTotal?: FloatFieldUpdateOperationsInput | number
+    items?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OrderItemCreateManyOrderInput = {

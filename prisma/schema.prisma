@@ -37,6 +37,7 @@ model Business {
   users          User[]
   products       Product[]
   orders         Order[]
+  subscriptionInvoices SubscriptionInvoice[]
 }
 
 model Product {
@@ -115,4 +116,41 @@ model PushSubscription {
 
   @@index([businessId])
   @@index([userId])
+}
+model SubscriptionInvoice {
+  id             Int      @id @default(autoincrement())
+  invoiceNo      String   @unique // e.g., LYSS/2026-27/STM-001
+  businessId     Int
+  business       Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  // Snapshot of Client Details at time of billing (won't mutate if profile changes)
+  clientName     String
+  clientAddress  String?
+  clientPhone    String?
+  clientGstin    String?
+
+  // Subscription Period & Payment Info
+  periodStart    DateTime
+  periodEnd      DateTime
+  invoiceDate    DateTime @default(now())
+  paymentMode    String   @default("UPI / NEFT") // UPI, NEFT, Cash, Razorpay, etc.
+  paymentStatus  String   @default("PAID")       // PAID, PENDING, CANCELLED
+  paymentRef     String?                         // UTR / Transaction ID
+
+  // Tax & Financial Totals
+  placeOfSupply  String   // e.g., "Bihar (10)"
+  isIntraState   Boolean  @default(true)
+  taxableAmount  Float
+  cgstAmount     Float    @default(0)
+  sgstAmount     Float    @default(0)
+  igstAmount     Float    @default(0)
+  grandTotal     Float
+
+  // Line items stored as JSON array (description, sac, qty, unitLabel, rate, gstRate)
+  items          Json
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([businessId])
 }
