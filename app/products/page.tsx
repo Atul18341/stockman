@@ -41,7 +41,10 @@ async function ProductsContent() {
 
   return (
     <AppShell user={user}>
-      <ProductsClient initialProducts={products} />
+      <ProductsClient
+        initialProducts={products}
+        businessId={user.businessId}
+      />
     </AppShell>
   );
 }

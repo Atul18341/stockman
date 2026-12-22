@@ -154,8 +154,8 @@ export default function SubscriptionInvoice({
 
   const isPaid = invoice.paymentStatus.toLowerCase() === 'paid';
   const statusClass = isPaid
-    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-    : 'bg-amber-50 text-amber-700 border-amber-200';
+    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 print:border-emerald-400'
+    : 'bg-amber-50 text-amber-700 border-amber-200 print:border-amber-400';
 
   const totalQty = invoice.items.reduce((sum, item) => sum + item.qty, 0);
 
@@ -210,14 +210,14 @@ export default function SubscriptionInvoice({
       </div>
 
       {/* INVOICE PAPER */}
-      <article className="invoice-paper mx-auto max-w-5xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl print:rounded-none print:border-0 print:shadow-none">
+      <article className="invoice-paper mx-auto max-w-5xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
         <div className="h-1.5 bg-gradient-to-r from-indigo-700 via-blue-600 to-emerald-500 print:bg-indigo-700" />
 
         <div className="p-5 sm:p-9 print:p-2">
           {/* HEADER */}
-          <header className="flex flex-col gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-start sm:justify-between print:flex-row print:items-start print:justify-between">
+          <header className="flex flex-col gap-5 border-b border-slate-200 print:border-slate-400 pb-6 sm:flex-row sm:items-start sm:justify-between print:flex-row print:items-start print:justify-between">
             <div className="flex gap-4">
-              <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-2">
+              <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-xl border border-slate-200 print:border-slate-300 bg-white p-2">
                 {!logoError ? (
                   <img
                     src={logoUrl}
@@ -293,7 +293,7 @@ export default function SubscriptionInvoice({
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-lg border border-slate-200 bg-slate-50/70 p-3"
+                className="rounded-lg border border-slate-200 print:border-slate-300 bg-slate-50/70 p-3"
               >
                 <div className="mb-2 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
                   <item.icon size={12} />
@@ -308,7 +308,7 @@ export default function SubscriptionInvoice({
 
           {/* CUSTOMER AND PAYMENT INFORMATION */}
           <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 print:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 p-4">
+            <div className="rounded-xl border border-slate-200 print:border-slate-300 p-4">
               <div className="mb-3 flex items-center gap-2">
                 <Building2 size={15} className="text-indigo-600" />
                 <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
@@ -332,7 +332,7 @@ export default function SubscriptionInvoice({
                 </p>
               )}
 
-              <div className="mt-3 border-t border-slate-100 pt-3">
+              <div className="mt-3 border-t border-slate-200 print:border-slate-300 pt-3">
                 <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
                   Customer GSTIN
                 </p>
@@ -344,7 +344,7 @@ export default function SubscriptionInvoice({
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 p-4">
+            <div className="rounded-xl border border-slate-200 print:border-slate-300 p-4">
               <div className="mb-3 flex items-center gap-2">
                 <CreditCard size={15} className="text-indigo-600" />
                 <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
@@ -378,7 +378,7 @@ export default function SubscriptionInvoice({
                   </div>
                 )}
 
-                <div className="border-t border-slate-100 pt-2">
+                <div className="border-t border-slate-200 print:border-slate-300 pt-2">
                   <p className="text-slate-500">Supply Type</p>
                   <p className="mt-1 font-semibold text-slate-800">
                     {invoice.isIntraState
@@ -407,7 +407,7 @@ export default function SubscriptionInvoice({
               </span>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <div className="overflow-x-auto print:overflow-visible rounded-lg border border-slate-200 print:border-slate-300">
               <table className="w-full border-collapse text-[11px]">
                 <thead>
                   <tr className="bg-slate-900 text-white">
@@ -455,7 +455,7 @@ export default function SubscriptionInvoice({
                     return (
                       <tr
                         key={item.id || `${index}-${item.sac}`}
-                        className="border-b border-slate-100 even:bg-slate-50/70"
+                        className="border-b border-slate-200 print:border-slate-300 even:bg-slate-50/70"
                       >
                         <td className="px-2 py-4 text-center text-slate-400">
                           {index + 1}
@@ -509,7 +509,7 @@ export default function SubscriptionInvoice({
             {/* CONDITIONAL: PAYMENT CONFIRMATION (PAID) vs BANK DETAILS (UNPAID) */}
             <div className="sm:col-span-7 print:col-span-7">
               {isPaid ? (
-                <div className="h-full rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 flex flex-col justify-between">
+                <div className="h-full rounded-xl border border-emerald-200 print:border-emerald-400 bg-emerald-50/50 p-4 flex flex-col justify-between">
                   <div>
                     <div className="mb-3 flex items-center gap-2">
                       <CheckCircle2 size={16} className="text-emerald-600" />
@@ -523,14 +523,14 @@ export default function SubscriptionInvoice({
                     </p>
 
                     <div className="mt-4 space-y-2 text-xs">
-                      <div className="flex justify-between gap-3 border-b border-emerald-200/60 pb-2">
+                      <div className="flex justify-between gap-3 border-b border-emerald-200/60 print:border-emerald-300 pb-2">
                         <span className="text-slate-500">Payment Mode</span>
                         <span className="font-semibold text-slate-800">
                           {invoice.paymentMode}
                         </span>
                       </div>
                       {invoice.paymentRef && (
-                        <div className="flex justify-between gap-3 border-b border-emerald-200/60 pb-2">
+                        <div className="flex justify-between gap-3 border-b border-emerald-200/60 print:border-emerald-300 pb-2">
                           <span className="text-slate-500">Reference ID</span>
                           <span className="break-all font-mono text-[11px] font-semibold text-slate-800">
                             {invoice.paymentRef}
@@ -546,7 +546,7 @@ export default function SubscriptionInvoice({
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-start gap-2 rounded-lg bg-white/80 p-3 text-[10px] leading-relaxed text-slate-500">
+                  <div className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-100 print:border-emerald-300 bg-white/80 p-3 text-[10px] leading-relaxed text-slate-500">
                     <ShieldCheck
                       size={14}
                       className="mt-0.5 shrink-0 text-emerald-600"
@@ -555,7 +555,7 @@ export default function SubscriptionInvoice({
                   </div>
                 </div>
               ) : (
-                <div className="h-full rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="h-full rounded-xl border border-slate-200 print:border-slate-300 bg-slate-50/70 p-4">
                   <div className="mb-4 flex items-center gap-2">
                     <Landmark size={16} className="text-indigo-600" />
                     <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-600">
@@ -572,7 +572,7 @@ export default function SubscriptionInvoice({
                     ].map(([label, value]) => (
                       <div
                         key={label}
-                        className="flex justify-between gap-3 border-b border-slate-200/70 pb-2"
+                        className="flex justify-between gap-3 border-b border-slate-200 print:border-slate-300 pb-2"
                       >
                         <span className="text-slate-500">{label}</span>
                         <span className="break-all text-right font-semibold text-slate-800">
@@ -582,7 +582,7 @@ export default function SubscriptionInvoice({
                     ))}
                   </div>
 
-                  <div className="mt-4 flex items-start gap-2 rounded-lg bg-white p-3 text-[10px] leading-relaxed text-slate-500">
+                  <div className="mt-4 flex items-start gap-2 rounded-lg border border-slate-200 print:border-slate-300 bg-white p-3 text-[10px] leading-relaxed text-slate-500">
                     <ShieldCheck
                       size={14}
                       className="mt-0.5 shrink-0 text-emerald-600"
@@ -595,7 +595,7 @@ export default function SubscriptionInvoice({
 
             {/* TOTALS */}
             <div className="sm:col-span-5 print:col-span-5 flex flex-col justify-between">
-              <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="rounded-xl border border-slate-200 print:border-slate-300 bg-white p-4">
                 <h3 className="mb-4 text-[10px] font-bold uppercase tracking-widest text-slate-500">
                   Invoice Summary
                 </h3>
@@ -633,7 +633,7 @@ export default function SubscriptionInvoice({
                   )}
                 </div>
 
-                <div className="my-4 border-t border-dashed border-slate-300" />
+                <div className="my-4 border-t border-dashed border-slate-300 print:border-slate-400" />
 
                 <div className="rounded-lg bg-indigo-700 p-4 text-white">
                   <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-indigo-200">
@@ -649,7 +649,7 @@ export default function SubscriptionInvoice({
               </div>
 
               {/* CONDITIONAL SIGNATURE AREA VS CLEAN DECLARATION */}
-              <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-right">
+              <div className="mt-4 rounded-lg border border-slate-200 print:border-slate-300 bg-slate-50/70 px-3 py-2.5 text-right">
                 <p className="text-[10px] font-bold text-slate-800">
                   For {SUPPLIER.legalName}
                 </p>
@@ -673,7 +673,7 @@ export default function SubscriptionInvoice({
                         )
                       )}
                     </div>
-                    <div className="ml-auto w-36 border-t border-slate-300 pt-1 text-[9px] font-semibold text-slate-500">
+                    <div className="ml-auto w-36 border-t border-slate-300 print:border-slate-400 pt-1 text-[9px] font-semibold text-slate-500">
                       Authorized Signatory
                     </div>
                   </>
@@ -687,7 +687,7 @@ export default function SubscriptionInvoice({
           </section>
 
           {/* FOOTER */}
-          <footer className="mt-7 border-t border-slate-200 pt-4 text-center">
+          <footer className="mt-7 border-t border-slate-200 print:border-slate-400 pt-4 text-center">
             <p className="text-[10px] font-bold text-slate-700">
               Thank you for choosing Stockman!
             </p>
@@ -714,8 +714,19 @@ export default function SubscriptionInvoice({
             background: #ffffff !important;
             margin: 0 !important;
             padding: 0 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            overflow: visible !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
+          }
+
+          * {
+            scrollbar-width: none !important;
+          }
+
+          *::-webkit-scrollbar {
+            display: none !important;
           }
 
           .invoice-paper {
@@ -723,6 +734,7 @@ export default function SubscriptionInvoice({
             max-width: none !important;
             border: none !important;
             box-shadow: none !important;
+            overflow: visible !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
