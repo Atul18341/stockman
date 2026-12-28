@@ -1,9 +1,11 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/session';
 import AppShell from '@/components/AppShell';
 import { updateBusinessSettings } from '@/app/actions/settingsActions';
+
 
 function SettingsFallback() {
   return (
@@ -20,6 +22,7 @@ function SettingsFallback() {
 }
 
 async function SettingsContent() {
+  await connection();
   const user = await getCurrentUser();
   if (!user) redirect('/login');
   if (user.role !== 'admin') redirect('/billing');

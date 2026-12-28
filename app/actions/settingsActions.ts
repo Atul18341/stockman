@@ -26,15 +26,18 @@ export async function updateBusinessSettings(formData: FormData): Promise<void> 
     throw new Error('Unauthorized: Admin access required.');
   }
 
-  const name = getOptionalText(formData, 'name');
+  const name = getOptionalText(formData, 'business_name');
   if (!name || name.length < 2) {
     throw new Error('Business name must be at least 2 characters.');
   }
 
-  const phone = getOptionalText(formData, 'phone');
-  const address = getOptionalText(formData, 'address');
+  const phone = getOptionalText(formData, 'business_phone');
+  const address = getOptionalText(formData, 'business_address');
   const gstin = getOptionalText(formData, 'gstin')?.toUpperCase() ?? null;
-  const upiId = getOptionalText(formData, 'upiId');
+  const upiId = getOptionalText(formData, 'upi_id');
+  const bankName = getOptionalText(formData, 'bank_name');
+  const accountNumber = getOptionalText(formData, 'account_number');
+  const ifscCode = getOptionalText(formData, 'ifsc_code')?.toUpperCase() ?? null;
   const terms = getOptionalText(formData, 'terms') ?? '';
 
   const logoFile = getUploadedFile(formData, 'logo');
@@ -74,6 +77,9 @@ export async function updateBusinessSettings(formData: FormData): Promise<void> 
       address,
       gstin,
       upiId,
+      bankName,
+      accountNumber,
+      ifscCode,
       terms,
       logoImage: nextLogoUrl,
       signatureImage: nextSignatureUrl,
