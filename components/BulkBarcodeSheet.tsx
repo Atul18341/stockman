@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Printer, Smartphone, X } from 'lucide-react';
 import { formatLooseUnitPrice } from '@/lib/barcode';
-import { buildTsplLabelsBytes, sendRawBTBase64 } from '@/lib/rawBT';
+import { buildEscPosLabelBytes, sendRawBTBase64 } from '@/lib/rawBT';
 import type { LooseProduct } from './LooseBarcodeModal';
 import BarcodeSvg from './BarcodeSvg';
 
@@ -52,7 +52,7 @@ export default function BulkBarcodeSheet({
       }));
 
     if (payload.length === 0) return;
-    const bytes = buildTsplLabelsBytes(payload);
+    const bytes = buildEscPosLabelBytes(payload);
     sendRawBTBase64(bytes);
   };
 

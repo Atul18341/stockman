@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Printer, RefreshCw, Smartphone, X, Check } from 'lucide-react';
 import { generateLooseItemBarcode, formatLooseUnitPrice } from '@/lib/barcode';
-import { buildTsplLabelsBytes, sendRawBTBase64 } from '@/lib/rawBT';
+import { buildEscPosLabelBytes, sendRawBTBase64 } from '@/lib/rawBT';
 import BarcodeSvg from './BarcodeSvg';
 
 export type LooseProduct = {
@@ -66,7 +66,7 @@ export default function LooseBarcodeModal({
 
   const handlePrintRawBT = () => {
     if (!barcode.trim()) return;
-    const bytes = buildTsplLabelsBytes([
+    const bytes = buildEscPosLabelBytes([
       {
         businessName: businessName?.trim() || undefined,
         name: product.name,
