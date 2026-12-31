@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Printer, X } from 'lucide-react';
+import { Printer, Smartphone, X } from 'lucide-react';
 import { formatLooseUnitPrice } from '@/lib/barcode';
+import { buildTsplLabelsBytes, sendRawBTBase64 } from '@/lib/rawBT';
 import type { LooseProduct } from './LooseBarcodeModal';
 import BarcodeSvg from './BarcodeSvg';
 
@@ -12,12 +13,14 @@ export type BulkBarcodeItem = LooseProduct & {
 
 type BulkBarcodeSheetProps = {
   items: BulkBarcodeItem[];
+  businessName?: string;
   isOpen: boolean;
   onClose: () => void;
 };
 
 export default function BulkBarcodeSheet({
   items,
+  businessName,
   isOpen,
   onClose,
 }: BulkBarcodeSheetProps) {
@@ -36,6 +39,22 @@ export default function BulkBarcodeSheet({
       barcode: code,
     }));
   });
+
+  const handlePrintRawBT = () => {
+    const payload = items
+      .filter((item) => item.barcode?.trim() && item.copies > 0)
+      .map((item) => ({
+        businessName: businessName?.trim() || undefined,
+        name: item.name,
+        priceLabel: formatLooseUnitPrice(item.sellingPrice, item.unit),
+        barcode: item.barcode!.trim(),
+        copies: item.copies,
+      }));
+
+    if (payload.length === 0) return;
+    const bytes = buildTsplLabelsBytes(payload);
+    sendRawBTBase64(bytes);
+  };
 
   const gridColsClass =
     paperMode === 'thermal' ? 'grid-cols-1 gap-0' : 'grid-cols-3 gap-2 p-2';
@@ -100,15 +119,26 @@ export default function BulkBarcodeSheet({
             </button>
           </div>
 
-          <button
-            type="button"
-            disabled={expandedLabels.length === 0}
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            Print All {expandedLabels.length} Labels
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={expandedLabels.length === 0}
+              onClick={handlePrintRawBT}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              RawBT (Android)
+            </button>
+            <button
+              type="button"
+              disabled={expandedLabels.length === 0}
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              Print All {expandedLabels.length} Labels
+            </button>
+          </div>
         </div>
 
         {/* Preview (Screen) & Full Sheet (Print) */}
@@ -130,6 +160,11 @@ export default function BulkBarcodeSheet({
                       : 'h-[33mm] p-2 rounded'
                   }`}
                 >
+                  {businessName && (
+                    <p className="truncate text-[7px] font-bold uppercase tracking-wide text-slate-600 leading-none mb-0.5">
+                      {businessName}
+                    </p>
+                  )}
                   <p className="truncate text-[10px] font-bold text-slate-900 leading-tight">
                     {label.name}
                   </p>
@@ -139,7 +174,7 @@ export default function BulkBarcodeSheet({
                   <BarcodeSvg
                     value={label.barcode}
                     width={paperMode === 'thermal' ? 1.4 : 1.5}
-                    height={34}
+                    height={30}
                     fontSize={10}
                   />
                 </div>

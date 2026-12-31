@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Printer, RefreshCw, X, Check } from 'lucide-react';
+import { Printer, RefreshCw, Smartphone, X, Check } from 'lucide-react';
 import { generateLooseItemBarcode, formatLooseUnitPrice } from '@/lib/barcode';
+import { buildTsplLabelsBytes, sendRawBTBase64 } from '@/lib/rawBT';
 import BarcodeSvg from './BarcodeSvg';
 
 export type LooseProduct = {
@@ -16,6 +17,7 @@ export type LooseProduct = {
 
 type LooseBarcodeModalProps = {
   product: LooseProduct;
+  businessName?: string;
   isOpen: boolean;
   onClose: () => void;
   onSaveBarcode: (productId: number, barcode: string) => Promise<void>;
@@ -23,6 +25,7 @@ type LooseBarcodeModalProps = {
 
 export default function LooseBarcodeModal({
   product,
+  businessName,
   isOpen,
   onClose,
   onSaveBarcode,
@@ -59,6 +62,20 @@ export default function LooseBarcodeModal({
     } finally {
       setSaving(false);
     }
+  };
+
+  const handlePrintRawBT = () => {
+    if (!barcode.trim()) return;
+    const bytes = buildTsplLabelsBytes([
+      {
+        businessName: businessName?.trim() || undefined,
+        name: product.name,
+        priceLabel: formatLooseUnitPrice(product.sellingPrice, product.unit),
+        barcode: barcode.trim(),
+        copies: Math.max(1, Math.min(copies, 120)),
+      },
+    ]);
+    sendRawBTBase64(bytes);
   };
 
   const labels = Array.from({ length: Math.max(1, Math.min(copies, 120)) });
@@ -154,7 +171,7 @@ export default function LooseBarcodeModal({
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleSave}
@@ -163,6 +180,14 @@ export default function LooseBarcodeModal({
               >
                 <Check className="w-3.5 h-3.5" />
                 {saving ? 'Saving...' : saved ? 'Saved to Product' : 'Save Barcode'}
+              </button>
+              <button
+                type="button"
+                onClick={handlePrintRawBT}
+                disabled={!barcode}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+              >
+                <Smartphone className="w-3.5 h-3.5" /> RawBT (Android)
               </button>
               <button
                 type="button"
@@ -178,6 +203,11 @@ export default function LooseBarcodeModal({
         {/* Live Preview (Screen) */}
         <div className="p-5 flex justify-center bg-white print:hidden">
           <div className="w-56 rounded-lg border border-dashed border-slate-400 p-3 text-center">
+            {businessName && (
+              <p className="truncate text-[9px] font-bold uppercase tracking-wide text-slate-500 mb-0.5">
+                {businessName}
+              </p>
+            )}
             <p className="truncate text-xs font-bold text-slate-900">
               {product.name}
             </p>
@@ -203,13 +233,18 @@ export default function LooseBarcodeModal({
                   : 'p-2 rounded'
               }`}
             >
+              {businessName && (
+                <p className="truncate text-[7px] font-bold uppercase tracking-wide text-slate-600 leading-none mb-0.5">
+                  {businessName}
+                </p>
+              )}
               <p className="truncate text-[10px] font-bold text-slate-900 leading-tight">
                 {product.name}
               </p>
               <p className="text-[9px] font-semibold text-slate-700 leading-tight mb-0.5">
                 {formatLooseUnitPrice(product.sellingPrice, product.unit)}
               </p>
-              <BarcodeSvg value={barcode} width={1.5} height={34} fontSize={10} />
+              <BarcodeSvg value={barcode} width={1.5} height={30} fontSize={10} />
             </div>
           ))}
         </div>
