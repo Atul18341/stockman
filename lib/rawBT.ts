@@ -45,20 +45,20 @@ export function buildEscPosLabelBytes(labels: RawBTLabelItem[]): Uint8Array {
 
     for (let i = 0; i < copies; i++) {
       chunks.push(
-        `${ESC}@`,                               // Initialize printer
-        `${ESC}a\x01`,                           // Center align
-        safeShop ? `${safeShop}\n` : '',         // Small shop name at top
-        `${ESC}E\x01${safeName}${ESC}E\x00\n`,   // Bold product name
-        `${safePrice}\n`,                        // Price line
-        `${GS}h\x40`,                            // Barcode height = 64 dots
-        `${GS}w\x02`,                            // Barcode width = 2
-        `${GS}H\x02`,                            // Print human-readable digits below barcode
+        `${ESC}@`,                                       // Initialize printer
+        `${ESC}a\x01`,                                   // Center align
+        safeShop ? `${safeShop}\n` : '',                 // Small shop name at top
+        `${ESC}E\x01${safeName}${ESC}E\x00\n`,           // Bold product name
+        `${safePrice}\n`,                                // Price line
+        `${GS}h\x44`,                                    // Barcode height = 68 dots (slightly taller)
+        `${GS}w\x03`,                                    // Barcode width = 3 (fills side spaces!)
+        `${GS}H\x02`,                                    // Human-readable digits below barcode
         // EAN-13 (67 / 0x43) for 13 digits, else CODE128 (73 / 0x49)
         /^\d{13}$/.test(code)
-          ? `${GS}k\x43\x0C${code.slice(0, 12)}`
-          : `${GS}k\x49${String.fromCharCode(code.length)}${code}`,
-        '\x0C'                                   // Form Feed (advances to next sticker gap)
-      );
+            ? `${GS}k\x43\x0C${code.slice(0, 12)}`
+            : `${GS}k\x49${String.fromCharCode(code.length)}${code}`,
+        '\x0C'                                           // Form Feed to next sticker gap
+        );
     }
   }
 

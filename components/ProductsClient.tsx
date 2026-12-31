@@ -53,9 +53,11 @@ async function getPendingQtyByProduct() {
 export default function ProductsClient({
   initialProducts,
   businessId,
+  businessName,
 }: {
   initialProducts: ProductRecord[];
   businessId: number;
+  businessName?: string;
 }) {
   const { isOnline } = useOfflineSync();
 
@@ -1158,6 +1160,7 @@ export default function ProductsClient({
       {barcodeTarget && (
         <LooseBarcodeModal
           product={barcodeTarget}
+          businessName={businessName}
           isOpen={Boolean(barcodeTarget)}
           onClose={() => setBarcodeTarget(null)}
           onSaveBarcode={handleSaveBarcode}
@@ -1167,6 +1170,7 @@ export default function ProductsClient({
       {/* Bulk Barcode Print-Only Sheet */}
       <BulkBarcodeSheet
         items={bulkItems}
+        businessName={businessName}
         isOpen={isBulkOpen}
         onClose={() => setIsBulkOpen(false)}
       />

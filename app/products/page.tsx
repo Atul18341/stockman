@@ -26,24 +26,31 @@ async function ProductsContent() {
   if (!user) redirect('/login');
   if (user.role !== 'admin') redirect('/billing');
 
-  const products = await prisma.product.findMany({
-    where: { businessId: user.businessId },
-    select: {
-      id: true,
-      name: true,
-      barcode: true,
-      price: true,
-      gstRate: true,
-      quantity: true,
-    },
-    orderBy: [{ quantity: 'asc' }, { name: 'asc' }],
-  });
+  const [products, business] = await Promise.all([
+    prisma.product.findMany({
+      where: { businessId: user.businessId },
+      select: {
+        id: true,
+        name: true,
+        barcode: true,
+        price: true,
+        gstRate: true,
+        quantity: true,
+      },
+      orderBy: [{ quantity: 'asc' }, { name: 'asc' }],
+    }),
+    prisma.business.findUnique({
+      where: { id: user.businessId },
+      select: { name: true },
+    }),
+  ]);
 
   return (
     <AppShell user={user}>
       <ProductsClient
         initialProducts={products}
         businessId={user.businessId}
+        businessName={business?.name ?? ''}
       />
     </AppShell>
   );
