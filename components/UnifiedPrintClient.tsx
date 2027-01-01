@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { db } from '@/lib/offlineDb';
 import { generateUpiQrDataUrl } from '@/lib/upiQR';
+import { buildEscPosReceiptBytes, sendRawBTBase64 } from '@/lib/rawBT';
+import { PrinterModeGuard } from './PrinterModeGuard';
 
 const PRINT_LAYOUT_STORAGE_KEY = 'stockman_print_layout';
 
@@ -118,6 +120,7 @@ export default function UnifiedPrintClient() {
   const [error, setError] = useState<string | null>(null);
   const [isOfflineError, setIsOfflineError] = useState(false);
 
+  const [printingDirect, setPrintingDirect] = useState(false);
   const [sharingImage, setSharingImage] = useState(false);
   const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [creditQrUrl, setCreditQrUrl] = useState<string | null>(null);
@@ -305,6 +308,51 @@ export default function UnifiedPrintClient() {
     };
   }, [order, isCreditBill, business?.upiId, business?.name, totals.grandTotal]);
 
+  // Direct thermal print via RawBT (Android) or WinBT (Windows port 8080)
+  const handleDirectPrint = async () => {
+    if (!order) return;
+    setPrintingDirect(true);
+    setShareNotice(null);
+
+    try {
+      const paperWidth = layout === '80mm' ? 80 : 58;
+      const bytes = buildEscPosReceiptBytes(
+        {
+          businessName: business?.name || 'Stockman Store',
+          businessAddress: business?.address || undefined,
+          businessPhone: business?.phone || undefined,
+          gstin: order.isGstOn ? business?.gstin || undefined : undefined,
+          invoiceNo: order.displayId,
+          dateStr: formatDateTime(order.createdAt),
+          customerName: order.customerName || undefined,
+          items: order.items.map((item) => ({
+            name: item.name,
+            qty: item.qty,
+            price: item.price,
+            gstRate: order.isGstOn ? item.gstRate : 0,
+          })),
+          subtotal: totals.subtotal,
+          taxTotal: order.isGstOn ? totals.totalCgst + totals.totalSgst : 0,
+          discount: totals.discountAmount,
+          grandTotal: totals.grandTotal,
+          paymentMode: order.paymentMethod,
+          footerNote: business?.terms || 'Thank you for shopping with us!',
+        },
+        { paperWidth }
+      );
+
+      await sendRawBTBase64(bytes);
+    } catch (err) {
+      setShareNotice(
+        err instanceof Error
+          ? `Direct Print failed: ${err.message}. Check that RawBT / WinBT is running.`
+          : 'Direct Print failed. Check that RawBT / WinBT is running.'
+      );
+    } finally {
+      setPrintingDirect(false);
+    }
+  };
+
   // 1-click WhatsApp Text Receipt (works with unsaved numbers & offline bills)
   const handleWhatsAppText = () => {
     if (!order) return;
@@ -324,7 +372,7 @@ export default function UnifiedPrintClient() {
         return `• ${item.name} (${item.qty} × ₹${item.price.toFixed(2)}${gstTag}) = ₹${(base + tax).toFixed(2)}`;
       }),
       '--------------------',
-      `Taxable: ₹${totals.subtotal.toFixed(2)}`,
+      `${order.isGstOn ? 'Taxable' : 'Subtotal'}: ₹${totals.subtotal.toFixed(2)}`,
       order.isGstOn && totals.totalCgst + totals.totalSgst > 0
         ? `GST (CGST+SGST): ₹${(totals.totalCgst + totals.totalSgst).toFixed(2)}`
         : '',
@@ -476,85 +524,102 @@ export default function UnifiedPrintClient() {
       `}</style>
 
       {/* Screen-only Action Toolbar */}
-      <div className="max-w-3xl mx-auto mb-3 bg-white border border-slate-200 rounded-xl p-3 shadow-xs flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <div className="flex items-center gap-2">
-          <Link
-            href="/billing"
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition"
-          >
-            <ArrowLeft className="w-4 h-4" /> New Bill
-          </Link>
+      <div className="max-w-3xl mx-auto mb-3 bg-white border border-slate-200 rounded-xl p-3 shadow-xs space-y-3 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Link
+              href="/billing"
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition"
+            >
+              <ArrowLeft className="w-4 h-4" /> New Bill
+            </Link>
 
-          {order.syncStatus === 'pending' ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold">
-              <Clock className="w-3.5 h-3.5" /> Saved Offline
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Synced
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {/* 58mm / 80mm / A4 Selector */}
-          <div className="inline-flex bg-slate-100 rounded-lg p-0.5 text-xs font-bold">
-            {(
-              [
-                { key: '58mm', label: '58mm', icon: Receipt },
-                { key: '80mm', label: '80mm', icon: Receipt },
-                { key: 'a4', label: 'A4', icon: FileText },
-              ] as const
-            ).map((opt) => {
-              const Icon = opt.icon;
-              return (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => changeLayout(opt.key)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md transition cursor-pointer ${
-                    layout === opt.key ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" /> {opt.label}
-                </button>
-              );
-            })}
+            {order.syncStatus === 'pending' ? (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold">
+                <Clock className="w-3.5 h-3.5" /> Saved Offline
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Synced
+              </span>
+            )}
           </div>
 
-          {/* WhatsApp Text */}
-          <button
-            type="button"
-            onClick={handleWhatsAppText}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer"
-            title="Send itemized text bill on WhatsApp"
-          >
-            <MessageCircle className="w-4 h-4" /> WhatsApp
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* 58mm / 80mm / A4 Selector */}
+            <div className="inline-flex bg-slate-100 rounded-lg p-0.5 text-xs font-bold">
+              {(
+                [
+                  { key: '58mm', label: '58mm', icon: Receipt },
+                  { key: '80mm', label: '80mm', icon: Receipt },
+                  { key: 'a4', label: 'A4', icon: FileText },
+                ] as const
+              ).map((opt) => {
+                const Icon = opt.icon;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => changeLayout(opt.key)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md transition cursor-pointer ${
+                      layout === opt.key ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" /> {opt.label}
+                  </button>
+                );
+              })}
+            </div>
 
-          {/* Share Receipt Image */}
-          <button
-            type="button"
-            onClick={() => void handleShareImage()}
-            disabled={sharingImage}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-50"
-            title="Share receipt PNG image"
-          >
-            <Share2 className="w-4 h-4" /> {sharingImage ? 'Preparing...' : 'Share Image'}
-          </button>
+            {/* WhatsApp Text */}
+            <button
+              type="button"
+              onClick={handleWhatsAppText}
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer"
+              title="Send itemized text bill on WhatsApp"
+            >
+              <MessageCircle className="w-4 h-4" /> WhatsApp
+            </button>
 
-          {/* Print */}
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer"
-          >
-            <Printer className="w-4 h-4" /> Print
-          </button>
+            {/* Share Receipt Image */}
+            <button
+              type="button"
+              onClick={() => void handleShareImage()}
+              disabled={sharingImage}
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-50"
+              title="Share receipt PNG image"
+            >
+              <Share2 className="w-4 h-4" /> {sharingImage ? 'Preparing...' : 'Share Image'}
+            </button>
+
+            {/* Direct Print (Thermal 58mm / 80mm) or Browser Print (A4) */}
+            {isThermal ? (
+              <button
+                type="button"
+                onClick={() => void handleDirectPrint()}
+                disabled={printingDirect}
+                title="Direct thermal print via RawBT (Android) or WinBT (Windows)"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-50"
+              >
+                <Printer className="w-4 h-4" /> {printingDirect ? 'Printing...' : 'Direct Print'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer"
+              >
+                <Printer className="w-4 h-4" /> Print
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* Printer Mode Status Badge & Mismatch Banner (Thermal only) */}
+        {isThermal && <PrinterModeGuard expectedMode="receipt" />}
       </div>
 
-      {/* Share / Copy Confirmation Banner */}
+      {/* Share / Print Notice Banner */}
       {shareNotice && (
         <div className="max-w-3xl mx-auto mb-3 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between gap-2 print:hidden">
           <span>{shareNotice}</span>
@@ -706,7 +771,7 @@ export default function UnifiedPrintClient() {
         {/* Totals */}
         <div className="border-t border-dashed border-slate-300 pt-2 space-y-1">
           <div className="flex justify-between">
-            <span>Taxable Amount</span>
+            <span>{order.isGstOn ? 'Taxable Amount' : 'Subtotal'}</span>
             <span>₹{totals.subtotal.toFixed(2)}</span>
           </div>
 

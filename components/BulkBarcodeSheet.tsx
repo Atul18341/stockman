@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { Printer, Smartphone, X } from 'lucide-react';
+import { Printer, X } from 'lucide-react';
 import { formatLooseUnitPrice } from '@/lib/barcode';
 import { buildEscPosLabelBytes, sendRawBTBase64 } from '@/lib/rawBT';
 import type { LooseProduct } from './LooseBarcodeModal';
 import BarcodeSvg from './BarcodeSvg';
+import { PrinterModeGuard } from './PrinterModeGuard';
 
 export type BulkBarcodeItem = LooseProduct & {
   copies: number;
@@ -14,6 +15,7 @@ export type BulkBarcodeItem = LooseProduct & {
 type BulkBarcodeSheetProps = {
   items: BulkBarcodeItem[];
   businessName?: string;
+  businessPlace?: string;
   isOpen: boolean;
   onClose: () => void;
 };
@@ -21,12 +23,18 @@ type BulkBarcodeSheetProps = {
 export default function BulkBarcodeSheet({
   items,
   businessName,
+  businessPlace,
   isOpen,
   onClose,
 }: BulkBarcodeSheetProps) {
   const [paperMode, setPaperMode] = useState<'a4-24' | 'a4-30' | 'thermal'>('a4-24');
 
   if (!isOpen) return null;
+
+  const headerText = [businessName, businessPlace]
+    .map((s) => s?.trim())
+    .filter(Boolean)
+    .join(', ');
 
   // Flatten all products × their requested copies into one printable label list
   const expandedLabels = items.flatMap((item) => {
@@ -40,11 +48,12 @@ export default function BulkBarcodeSheet({
     }));
   });
 
-  const handlePrintRawBT = () => {
+  const handleDirectPrint = () => {
     const payload = items
       .filter((item) => item.barcode?.trim() && item.copies > 0)
       .map((item) => ({
         businessName: businessName?.trim() || undefined,
+        businessPlace: businessPlace?.trim() || undefined,
         name: item.name,
         priceLabel: formatLooseUnitPrice(item.sellingPrice, item.unit),
         barcode: item.barcode!.trim(),
@@ -52,6 +61,7 @@ export default function BulkBarcodeSheet({
       }));
 
     if (payload.length === 0) return;
+    // Defaults to paperWidth: 58 and isContinuousRoll: false (\x0C gap feed)
     const bytes = buildEscPosLabelBytes(payload);
     sendRawBTBase64(bytes);
   };
@@ -82,63 +92,69 @@ export default function BulkBarcodeSheet({
         </div>
 
         {/* Controls (Hidden in Print) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3 print:hidden">
-          <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setPaperMode('a4-24')}
-              className={`rounded-md px-3 py-1.5 cursor-pointer ${
-                paperMode === 'a4-24'
-                  ? 'bg-indigo-700 text-white'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              A4 (3×8 = 24 labels)
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaperMode('a4-30')}
-              className={`rounded-md px-3 py-1.5 cursor-pointer ${
-                paperMode === 'a4-30'
-                  ? 'bg-indigo-700 text-white'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              A4 (3×10 = 30 labels)
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaperMode('thermal')}
-              className={`rounded-md px-3 py-1.5 cursor-pointer ${
-                paperMode === 'thermal'
-                  ? 'bg-indigo-700 text-white'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Thermal Roll (50×25mm)
-            </button>
+        <div className="space-y-3 border-b border-slate-200 bg-slate-50 px-5 py-3 print:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setPaperMode('a4-24')}
+                className={`rounded-md px-3 py-1.5 cursor-pointer ${
+                  paperMode === 'a4-24'
+                    ? 'bg-indigo-700 text-white'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                A4 (3×8 = 24 labels)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaperMode('a4-30')}
+                className={`rounded-md px-3 py-1.5 cursor-pointer ${
+                  paperMode === 'a4-30'
+                    ? 'bg-indigo-700 text-white'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                A4 (3×10 = 30 labels)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaperMode('thermal')}
+                className={`rounded-md px-3 py-1.5 cursor-pointer ${
+                  paperMode === 'thermal'
+                    ? 'bg-indigo-700 text-white'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Thermal Roll (50×25mm)
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={expandedLabels.length === 0}
+                onClick={handleDirectPrint}
+                title="Direct thermal print via RawBT (Android) or WinBT (Windows)"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                Direct Print
+              </button>
+              <button
+                type="button"
+                disabled={expandedLabels.length === 0}
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                Print All {expandedLabels.length} Labels
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={expandedLabels.length === 0}
-              onClick={handlePrintRawBT}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
-            >
-              <Smartphone className="w-3.5 h-3.5" />
-              RawBT (Android)
-            </button>
-            <button
-              type="button"
-              disabled={expandedLabels.length === 0}
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              Print All {expandedLabels.length} Labels
-            </button>
-          </div>
+          {/* Printer Mode Status Badge & Mismatch Banner */}
+          <PrinterModeGuard expectedMode="label" />
         </div>
 
         {/* Preview (Screen) & Full Sheet (Print) */}
@@ -160,9 +176,9 @@ export default function BulkBarcodeSheet({
                       : 'h-[33mm] p-2 rounded'
                   }`}
                 >
-                  {businessName && (
+                  {headerText && (
                     <p className="truncate text-[7px] font-bold uppercase tracking-wide text-slate-600 leading-none mb-0.5">
-                      {businessName}
+                      {headerText}
                     </p>
                   )}
                   <p className="truncate text-[10px] font-bold text-slate-900 leading-tight">

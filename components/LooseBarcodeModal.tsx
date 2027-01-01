@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Printer, RefreshCw, Smartphone, X, Check } from 'lucide-react';
+import { Printer, RefreshCw, X, Check } from 'lucide-react';
 import { generateLooseItemBarcode, formatLooseUnitPrice } from '@/lib/barcode';
 import { buildEscPosLabelBytes, sendRawBTBase64 } from '@/lib/rawBT';
 import BarcodeSvg from './BarcodeSvg';
+import { PrinterModeGuard } from './PrinterModeGuard';
 
 export type LooseProduct = {
   id: number;
@@ -18,6 +19,7 @@ export type LooseProduct = {
 type LooseBarcodeModalProps = {
   product: LooseProduct;
   businessName?: string;
+  businessPlace?: string;
   isOpen: boolean;
   onClose: () => void;
   onSaveBarcode: (productId: number, barcode: string) => Promise<void>;
@@ -26,6 +28,7 @@ type LooseBarcodeModalProps = {
 export default function LooseBarcodeModal({
   product,
   businessName,
+  businessPlace,
   isOpen,
   onClose,
   onSaveBarcode,
@@ -49,6 +52,11 @@ export default function LooseBarcodeModal({
 
   if (!isOpen) return null;
 
+  const headerText = [businessName, businessPlace]
+    .map((s) => s?.trim())
+    .filter(Boolean)
+    .join(', ');
+
   const handleRegenerate = () => {
     setBarcode(generateLooseItemBarcode(product.businessId));
     setSaved(false);
@@ -64,11 +72,13 @@ export default function LooseBarcodeModal({
     }
   };
 
-  const handlePrintRawBT = () => {
+  const handleDirectPrint = () => {
     if (!barcode.trim()) return;
+    // Defaults to paperWidth: 58 and isContinuousRoll: false (\x0C gap feed)
     const bytes = buildEscPosLabelBytes([
       {
         businessName: businessName?.trim() || undefined,
+        businessPlace: businessPlace?.trim() || undefined,
         name: product.name,
         priceLabel: formatLooseUnitPrice(product.sellingPrice, product.unit),
         barcode: barcode.trim(),
@@ -183,11 +193,12 @@ export default function LooseBarcodeModal({
               </button>
               <button
                 type="button"
-                onClick={handlePrintRawBT}
+                onClick={handleDirectPrint}
                 disabled={!barcode}
+                title="Direct thermal print via RawBT (Android) or WinBT (Windows)"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
               >
-                <Smartphone className="w-3.5 h-3.5" /> RawBT (Android)
+                <Printer className="w-3.5 h-3.5" /> Direct Print
               </button>
               <button
                 type="button"
@@ -198,14 +209,17 @@ export default function LooseBarcodeModal({
               </button>
             </div>
           </div>
+
+          {/* Printer Mode Status Badge & Mismatch Banner */}
+          <PrinterModeGuard expectedMode="label" />
         </div>
 
         {/* Live Preview (Screen) */}
         <div className="p-5 flex justify-center bg-white print:hidden">
           <div className="w-56 rounded-lg border border-dashed border-slate-400 p-3 text-center">
-            {businessName && (
+            {headerText && (
               <p className="truncate text-[9px] font-bold uppercase tracking-wide text-slate-500 mb-0.5">
-                {businessName}
+                {headerText}
               </p>
             )}
             <p className="truncate text-xs font-bold text-slate-900">
@@ -233,9 +247,9 @@ export default function LooseBarcodeModal({
                   : 'p-2 rounded'
               }`}
             >
-              {businessName && (
+              {headerText && (
                 <p className="truncate text-[7px] font-bold uppercase tracking-wide text-slate-600 leading-none mb-0.5">
-                  {businessName}
+                  {headerText}
                 </p>
               )}
               <p className="truncate text-[10px] font-bold text-slate-900 leading-tight">
